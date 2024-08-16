@@ -4,6 +4,9 @@ import { useNavigate } from 'react-router';
 import { Button } from '@mui/material';
 import './HomePage.css';
 
+import thermoFLOIcon from '../../assets/thermoFLO_Final_colour.png';
+import googleIcon from '../../assets/google_icon.png';
+
 import {
   Auth,
   onAuthStateChanged,
@@ -35,10 +38,7 @@ const HomePage = (props: { auth: Auth }) => {
 
   return (
     <div className="centerCard">
-      <img
-        className="thermoFLOIcon"
-        src="src/assets/thermoFLO_Final_colour.png"
-      />
+      <img className="thermoFLOIcon" src={thermoFLOIcon} />
       <Button
         className="signInWithGoogleButton"
         style={{
@@ -47,7 +47,7 @@ const HomePage = (props: { auth: Auth }) => {
         variant="outlined"
         onClick={() => signInWithGoogle()}
       >
-        <img className="googleIcon" src="src/assets/google_icon.png" />
+        <img className="googleIcon" src={googleIcon} />
         <div className="googleText">Sign in with Google</div>
       </Button>
     </div>

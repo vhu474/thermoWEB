@@ -19,6 +19,7 @@
     "react-router-dom": "^6.26.0"
   },
   "devDependencies": {
+    "@nrwl/nx": "^7.8.7",
     "@nx/eslint": "19.5.7",
     "@nx/eslint-plugin": "19.5.7",
     "@nx/js": "19.5.7",

@@ -1,3 +1,10 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
 body {
   background-image: linear-gradient(
     to left bottom,
@@ -7,10 +14,11 @@ body {
     #a494d6,
     #769ad4
   );
+  background-size: cover;
+  background-repeat: no-repeat;
   display: flex;
   justify-content: center; /* Centers horizontally */
   align-items: center; /* Centers vertically */
-  height: 100vh; /* Ensures the container is full viewport height */
 }
 
 .centerCard {

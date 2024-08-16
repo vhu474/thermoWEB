@@ -10,9 +10,20 @@ import 'firebase/auth';
 const DrivePage = (props: { auth: Auth }) => {
   const navigate = useNavigate();
 
-  const handleSignOut = () => {
-    signOut(props.auth);
+  const handleSignOut = async () => {
+    await signOut(props.auth);
+    navigate('/');
   };
+
+  const checkIfSignedIn = () => {
+    if (!props.auth.currentUser) {
+      navigate('/');
+    }
+  };
+
+  useEffect(() => {
+    checkIfSignedIn();
+  }, []);
 
   const handlePrint = () => {
     console.log(props.auth.currentUser);
