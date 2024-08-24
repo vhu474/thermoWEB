@@ -23,7 +23,7 @@ const HomePage = (props: { auth: Auth }) => {
     // Listen for authentication state changes
     const unsubscribe = onAuthStateChanged(props.auth, (user) => {
       if (user) {
-        navigate('/DrivePage');
+        navigate('/ListPage');
       }
     });
 

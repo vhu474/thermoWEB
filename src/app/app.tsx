@@ -2,7 +2,7 @@
 import styles from './app.module.css';
 import { Routes, Route } from 'react-router-dom';
 import HomePage from '../pages/HomePage/HomePage';
-import DrivePage from '../pages/DrivePage/DrivePage';
+import ListPage from '../pages/ListPage/ListPage';
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 // TODO: Add SDKs for Firebase products that you want to use
@@ -22,11 +22,12 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
+
 export const auth = getAuth(app);
 const App = () => (
   <Routes>
     <Route path="/" element={<HomePage auth={auth} />} />
-    <Route path="/DrivePage" element={<DrivePage auth={auth} />} />
+    <Route path="/ListPage" element={<ListPage auth={auth} />} />
   </Routes>
 );
 

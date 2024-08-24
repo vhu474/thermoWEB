@@ -1,0 +1,49 @@
+.mainDiv {
+  width: 80vw;
+  height: 95vh;
+  justify-content: center; /* Centers horizontally */
+  align-items: start; /* Centers vertically */
+  flex-direction: column;
+  padding: 3vh;
+  overflow-y: auto;
+  overflow-x: hidden; /* Hide horizontal scrollbar */
+}
+
+.mainDiv::-webkit-scrollbar {
+  display: none;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+}
+
+.photo img {
+  display: block; /* Prevents bottom margin space */
+  width: auto;
+  height: 5.5vh; /* Keeps photo aspect ratio */
+  border-radius: 50%;
+  margin-left: 2vh;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.grid {
+  justify-content: center; /* Centers horizontally */
+  height: 7vh;
+  padding: 1vh;
+}
+.header1 {
+  font: 'Raleway';
+  font-size: 2vh;
+  text-align: left;
+}
+.header2 {
+  font: 'Roboto';
+  font-size: 2vh;
+  text-align: left;
+}
