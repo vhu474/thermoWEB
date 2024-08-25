@@ -6,9 +6,20 @@ import { Button, Card, Grid } from '@mui/material';
 import './ListPage.css';
 import { unfilledForm } from '../../components/Form';
 import 'firebase/auth';
+import firebaseConfig from '../../../firebaseConfig';
+import { getStorage, ref, uploadBytes } from 'firebase/storage';
+import { initializeApp } from 'firebase/app';
+
+const app = initializeApp(firebaseConfig);
+const storage = getStorage();
+const storageRef = ref(storage, 'file.json');
+
 const alternatingColours = ['#e7e7e7', '#fbfcff'];
+
 const ListPage = (props: { auth: Auth }) => {
   const navigate = useNavigate();
+  const [blob, setBlob] = useState<Blob>(new Blob());
+
   const handleSignOut = async () => {
     await signOut(props.auth);
   };
@@ -23,6 +34,19 @@ const ListPage = (props: { auth: Auth }) => {
 
   const handlePrint = () => {
     console.log(props.auth.currentUser);
+  };
+
+  const handleUpload = async () => {
+    const uploadFile = ['#asdf', '#asdf'];
+    const jsonString = JSON.stringify(uploadFile);
+    const blob = new Blob([jsonString], { type: 'application/json' });
+    uploadBytes(storageRef, blob)
+      .then((snapshot) => {
+        console.log('Uploaded a blob or file!', snapshot);
+      })
+      .catch((error) => {
+        console.error('Upload failed', error);
+      });
   };
 
   return (
@@ -88,6 +112,36 @@ const ListPage = (props: { auth: Auth }) => {
           </Grid>
         </Grid>
       ))}
+      <Grid
+        className="grid"
+        container
+        alignContent={'center'}
+        justifyContent={'center'}
+        sx={{
+          backgroundColor: alternatingColours[2 % 2],
+        }}
+      >
+        <Grid item xs={6} container alignContent={'center'}>
+          <div className="container"> </div>
+        </Grid>
+        <Grid
+          item
+          xs={6}
+          container
+          justifyContent={'flex-end'}
+          alignContent={'center'}
+        >
+          <Button
+            style={{
+              borderRadius: 10,
+            }}
+            variant="contained"
+            onClick={() => handleUpload()}
+          >
+            <div>Upload</div>
+          </Button>
+        </Grid>
+      </Grid>
     </div>
   );
 };
