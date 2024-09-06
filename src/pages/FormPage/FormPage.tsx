@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Auth, signOut, onAuthStateChanged } from 'firebase/auth';
 import { Button, Card, Grid } from '@mui/material';
-import './ListPage.css';
+import './FormPage.css';
 import { unfilledForm } from '../../components/Form';
 import 'firebase/auth';
 import firebaseConfig from '../../../firebaseConfig';
@@ -16,7 +16,7 @@ const storageRef = ref(storage, 'file.json');
 
 const alternatingColours = ['#e7e7e7', '#fbfcff'];
 
-const ListPage = (props: { auth: Auth }) => {
+const FormPage = (props: { auth: Auth }) => {
   const navigate = useNavigate();
   const [blob, setBlob] = useState<Blob>(new Blob());
 
@@ -146,4 +146,4 @@ const ListPage = (props: { auth: Auth }) => {
   );
 };
 
-export default ListPage;
+export default FormPage;

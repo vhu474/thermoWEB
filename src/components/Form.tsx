@@ -14,9 +14,4 @@ export const unfilledForm = {
   item13: 'Value 13',
   item14: 'Value 14',
   item15: 'Value 15',
-  item16: 'Value 16',
-  item17: 'Value 17',
-  item18: 'Value 18',
-  item19: 'Value 19',
-  item20: 'Value 20',
 };
