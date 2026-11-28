@@ -105,7 +105,7 @@ The dev server has **hot reload**: save a file and the browser updates automatic
 
 Pushing to the `main` branch deploys the site automatically.
 
-After pushing, you can track the deployment's progress on this repository's [GitHub Actions page](https://github.com/vhu474/thermoWEB/actions).
+After pushing, you can track the deployment's progress on the repo's [GitHub Actions page](https://github.com/vhu474/thermoWEB/actions).
 
 The live site is at [thermoweb-d52d3.web.app](https://thermoweb-d52d3.web.app/).
 
