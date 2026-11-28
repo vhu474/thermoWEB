@@ -45,7 +45,7 @@ const HomePage = (props: { auth: Auth }) => {
         }}
         variant="outlined"
         onClick={() => signInWithGoogle()}
-      >        
+      >
         <img className="googleIcon" src={googleIcon} />
         <div className="googleText">Sign in with Google</div>
       </Button>

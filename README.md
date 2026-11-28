@@ -38,19 +38,19 @@ Users sign in with their Google account (only `@thermoflo` emails are accepted).
 
 ## Tech Stack
 
-| Part | What we use | What it does |
-| --- | --- | --- |
-| **Frontend framework** | [React 18](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/) | Builds the pages and UI components |
-| **UI component library** | [MUI (Material UI)](https://mui.com/) | Ready-made buttons, grids, icons, pagination |
-| **Routing** | [React Router](https://reactrouter.com/) | Switches between pages (`/` and `/FilesPage`) without reloading |
-| **Build tool / dev server** | [Vite](https://vitejs.dev/) | Bundles the code for production and runs the local dev server |
-| **Monorepo tooling** | [Nx](https://nx.dev/) | Runs the build/serve/test commands for the project |
-| **Testing** | [Vitest](https://vitest.dev/) + Testing Library | Unit tests (`*.spec.tsx` files) |
-| **Linting / formatting** | ESLint + Prettier | Catches mistakes and keeps code style consistent |
-| **Hosting** | [Firebase Hosting](https://firebase.google.com/docs/hosting) | Serves the built website |
-| **Authentication** | [Firebase Authentication](https://firebase.google.com/docs/auth) (Google sign-in) | Handles logging in and out |
-| **File storage** | [Firebase Cloud Storage](https://firebase.google.com/docs/storage) | Stores uploaded files |
-| **CI/CD** | [GitHub Actions](https://docs.github.com/actions) | Builds and deploys automatically on push |
+| Part                        | What we use                                                                       | What it does                                                    |
+| --------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **Frontend framework**      | [React 18](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)    | Builds the pages and UI components                              |
+| **UI component library**    | [MUI (Material UI)](https://mui.com/)                                             | Ready-made buttons, grids, icons, pagination                    |
+| **Routing**                 | [React Router](https://reactrouter.com/)                                          | Switches between pages (`/` and `/FilesPage`) without reloading |
+| **Build tool / dev server** | [Vite](https://vitejs.dev/)                                                       | Bundles the code for production and runs the local dev server   |
+| **Monorepo tooling**        | [Nx](https://nx.dev/)                                                             | Runs the build/serve/test commands for the project              |
+| **Testing**                 | [Vitest](https://vitest.dev/) + Testing Library                                   | Unit tests (`*.spec.tsx` files)                                 |
+| **Linting / formatting**    | ESLint + Prettier                                                                 | Catches mistakes and keeps code style consistent                |
+| **Hosting**                 | [Firebase Hosting](https://firebase.google.com/docs/hosting)                      | Serves the built website                                        |
+| **Authentication**          | [Firebase Authentication](https://firebase.google.com/docs/auth) (Google sign-in) | Handles logging in and out                                      |
+| **File storage**            | [Firebase Cloud Storage](https://firebase.google.com/docs/storage)                | Stores uploaded files                                           |
+| **CI/CD**                   | [GitHub Actions](https://docs.github.com/actions)                                 | Builds and deploys automatically on push                        |
 
 ---
 
@@ -91,19 +91,21 @@ The dev server has **hot reload**: save a file and the browser updates automatic
 
 ### Other useful commands
 
-| Command | What it does |
-| --- | --- |
-| `npx nx serve ThermoFLO-IoT` | Start the local dev server |
-| `npx nx build ThermoFLO-IoT` | Make a production build in `dist/ThermoFLO-IoT` |
-| `npx nx preview ThermoFLO-IoT` | Serve the production build locally to check it |
-| `npx nx test ThermoFLO-IoT` | Run the unit tests |
-| `npx nx lint ThermoFLO-IoT` | Check the code for lint errors |
+| Command                        | What it does                                    |
+| ------------------------------ | ----------------------------------------------- |
+| `npx nx serve ThermoFLO-IoT`   | Start the local dev server                      |
+| `npx nx build ThermoFLO-IoT`   | Make a production build in `dist/ThermoFLO-IoT` |
+| `npx nx preview ThermoFLO-IoT` | Serve the production build locally to check it  |
+| `npx nx test ThermoFLO-IoT`    | Run the unit tests                              |
+| `npx nx lint ThermoFLO-IoT`    | Check the code for lint errors                  |
 
 ---
 
 ## Deploy Build
 
 Pushing to the `main` branch deploys the site automatically.
+
+After pushing, you can track the deployment's progress on this repository's [GitHub Actions page](https://github.com/vhu474/thermoWEB/actions).
 
 The live site is at [thermoweb-d52d3.web.app](https://thermoweb-d52d3.web.app/).
 
@@ -152,38 +154,36 @@ thermoWEB/
 
 Firebase project ID: **`thermoweb-d52d3`**
 
-| Where | What's configured there |
-| --- | --- |
-| [Firebase Console](https://console.firebase.google.com/project/thermoweb-d52d3) → Authentication | Sign-in providers (Google) and **Authorized domains** |
-| [Firebase Console](https://console.firebase.google.com/project/thermoweb-d52d3) → Storage | Uploaded files and **Storage security rules** (who can read/write) |
+| Where                                                                                                           | What's configured there                                                                           |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [Firebase Console](https://console.firebase.google.com/project/thermoweb-d52d3) → Authentication                | Sign-in providers (Google) and **Authorized domains**                                             |
+| [Firebase Console](https://console.firebase.google.com/project/thermoweb-d52d3) → Storage                       | Uploaded files and **Storage security rules** (who can read/write)                                |
 | [Google Cloud Console](https://console.cloud.google.com/apis/credentials?project=thermoweb-d52d3) → Credentials | The OAuth client used for Google sign-in: **Authorized redirect URIs** and **JavaScript origins** |
-| GitHub → Settings → Secrets | `FIREBASE_SERVICE_ACCOUNT_THERMOWEB_D52D3`, the key GitHub Actions uses to deploy |
-
-
+| GitHub → Settings → Secrets                                                                                     | `FIREBASE_SERVICE_ACCOUNT_THERMOWEB_D52D3`, the key GitHub Actions uses to deploy                 |
 
 ---
 
 ## Glossary
 
-| Term | Meaning |
-| --- | --- |
-| **Monorepo** | One Git repository that can hold several apps or libraries together |
-| **CLI** | Command-line interface: the terminal (PowerShell, Command Prompt, etc.) |
-| **Node.js** | Runs JavaScript outside the browser. Needed for the build tools |
-| **npm** | Node's package manager. Installs the libraries listed in `package.json` into `node_modules/` |
-| **`npm install` vs `npm ci`** | `install` is for everyday use. `ci` does a clean, exact install from `package-lock.json` (used by GitHub Actions) |
-| **`npx`** | Runs a command from a project dependency without installing it globally |
-| **Dependencies** | External libraries the project uses (React, MUI, Firebase, …) |
-| **Build** | Turns the source code into optimised static files (`dist/`) that a browser can load |
-| **Dev server** | A local web server for development, with hot reload |
-| **SPA (single-page app)** | One HTML page where JavaScript swaps the content. `firebase.json` sends every URL to `index.html` so routes like `/FilesPage` work |
-| **Routing** | Mapping URLs to pages |
-| **Component** | A reusable piece of UI written as a function (e.g. `HomePage`) |
-| **Hosting** | The service that serves your website to visitors |
-| **CI/CD** | Continuous Integration / Continuous Deployment: code is automatically built and deployed when you push |
-| **Workflow** | A GitHub Actions config file (`.yml`) describing the automatic steps |
-| **Preview channel** | A temporary Firebase URL for testing a PR before it goes live |
-| **OAuth** | The standard behind "Sign in with Google" |
-| **Auth domain** | The domain Firebase uses to run the sign-in flow (`authDomain` in the config) |
-| **Security rules** | Firebase rules that decide who can read/write data. They are enforced on Google's servers, not in this code |
-| **Environment** | Where the code runs: *local* (your PC) or *production* (the live site) |
+| Term                          | Meaning                                                                                                                            |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Monorepo**                  | One Git repository that can hold several apps or libraries together                                                                |
+| **CLI**                       | Command-line interface: the terminal (PowerShell, Command Prompt, etc.)                                                            |
+| **Node.js**                   | Runs JavaScript outside the browser. Needed for the build tools                                                                    |
+| **npm**                       | Node's package manager. Installs the libraries listed in `package.json` into `node_modules/`                                       |
+| **`npm install` vs `npm ci`** | `install` is for everyday use. `ci` does a clean, exact install from `package-lock.json` (used by GitHub Actions)                  |
+| **`npx`**                     | Runs a command from a project dependency without installing it globally                                                            |
+| **Dependencies**              | External libraries the project uses (React, MUI, Firebase, …)                                                                      |
+| **Build**                     | Turns the source code into optimised static files (`dist/`) that a browser can load                                                |
+| **Dev server**                | A local web server for development, with hot reload                                                                                |
+| **SPA (single-page app)**     | One HTML page where JavaScript swaps the content. `firebase.json` sends every URL to `index.html` so routes like `/FilesPage` work |
+| **Routing**                   | Mapping URLs to pages                                                                                                              |
+| **Component**                 | A reusable piece of UI written as a function (e.g. `HomePage`)                                                                     |
+| **Hosting**                   | The service that serves your website to visitors                                                                                   |
+| **CI/CD**                     | Continuous Integration / Continuous Deployment: code is automatically built and deployed when you push                             |
+| **Workflow**                  | A GitHub Actions config file (`.yml`) describing the automatic steps                                                               |
+| **Preview channel**           | A temporary Firebase URL for testing a PR before it goes live                                                                      |
+| **OAuth**                     | The standard behind "Sign in with Google"                                                                                          |
+| **Auth domain**               | The domain Firebase uses to run the sign-in flow (`authDomain` in the config)                                                      |
+| **Security rules**            | Firebase rules that decide who can read/write data. They are enforced on Google's servers, not in this code                        |
+| **Environment**               | Where the code runs: _local_ (your PC) or _production_ (the live site)                                                             |
