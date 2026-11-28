@@ -1,6 +1,6 @@
 export const firebaseConfig = {
   apiKey: 'AIzaSyCgCuK4k7Otj_jzBvLWpTlPWXLc_E2h5f4',
-  authDomain: 'thermoweb-d52d3.firebaseapp.com',
+  authDomain: 'thermoweb-d52d3.web.app',
   projectId: 'thermoweb-d52d3',
   storageBucket: 'thermoweb-d52d3.appspot.com',
   messagingSenderId: '939202662032',
