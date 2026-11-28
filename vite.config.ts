@@ -2,10 +2,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
-  root: __dirname,
-  cacheDir: './node_modules/.vite/thermoWEB',
+  root: fileURLToPath(new URL('.', import.meta.url)),
+  cacheDir: './node_modules/.vite/ThermoFLO-IoT',
 
   server: {
     port: 4200,
@@ -25,11 +26,21 @@ export default defineConfig({
   // },
 
   build: {
-    outDir: './dist/thermoWEB',
+    outDir: './dist/ThermoFLO-IoT',
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {
       transformMixedEsModules: true,
+    },
+    rollupOptions: {
+      output: {
+        // Split big third-party libraries into their own cacheable chunks
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          mui: ['@mui/material', '@emotion/react', '@emotion/styled'],
+          firebase: ['firebase/app', 'firebase/auth', 'firebase/storage'],
+        },
+      },
     },
   },
 
@@ -41,7 +52,7 @@ export default defineConfig({
 
     reporters: ['default'],
     coverage: {
-      reportsDirectory: './coverage/thermoWEB',
+      reportsDirectory: './coverage/ThermoFLO-IoT',
       provider: 'v8',
     },
   },

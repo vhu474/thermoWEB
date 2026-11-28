@@ -13,7 +13,6 @@ import Pagination from '@mui/material/Pagination';
 import CreateNewFolderIcon from '@mui/icons-material/CreateNewFolder';
 import IconButton from '@mui/material/IconButton';
 import LogoutIcon from '@mui/icons-material/Logout';
-import { WidthFull } from '@mui/icons-material';
 
 const app = initializeApp(firebaseConfig);
 const storage = getStorage();

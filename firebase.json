@@ -1,7 +1,11 @@
 {
   "hosting": {
-    "public": "dist/thermoweb",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "public": "dist/ThermoFLO-IoT",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
     "rewrites": [
       {
         "source": "**",
