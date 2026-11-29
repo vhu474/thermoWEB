@@ -1,0 +1,29 @@
+/* Shared button styles, loaded once for the whole app from src/main.tsx.
+   Give any button the "button" class to get the standard colours and hover.
+   Change the colours here and every button follows. */
+
+:root {
+  --button-bg: #111111;
+  --button-bg-hover: #222222;
+  --button-text: #ffffff;
+}
+
+.button {
+  border: none;
+  border-radius: 10px;
+  background-color: var(--button-bg);
+  color: var(--button-text);
+  font-family: 'Raleway', sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.button:hover {
+  background-color: var(--button-bg-hover);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--button-text);
+  outline-offset: 2px;
+}

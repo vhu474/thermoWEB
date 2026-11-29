@@ -1,0 +1,310 @@
+/* Login page, from the Figma design "Group 1788".
+   Sizes are in px to match the design. Content is centred inside each card
+   with flexbox, and spacing comes from `gap` rather than margins/padding. */
+
+/* Card 1: the whole tile. */
+.loginTile {
+  width: 990px;
+  height: 1000px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  font-family: 'Raleway', sans-serif;
+  color: #ffffff;
+}
+
+.loginTile p {
+  margin: 0;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+/* Cards 2 and 3: the top and bottom halves. */
+.loginCard {
+  height: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Top card: logo + form ---------- */
+
+.loginTop {
+  background-color: rgba(0, 0, 0, 0.8);
+  border-radius: 10px 10px 0 0;
+}
+
+/* The top card is split into two equal halves, each centring its content. */
+.loginHalf {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loginHalf > img {
+  display: block;
+}
+
+.loginForm {
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.loginFormGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.loginPasswordGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.loginFormTitle {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.loginField {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background-color: #111111;
+  border-radius: 5px;
+}
+
+/* Fixed-width slot so both icons sit on the same centre line. */
+.loginFieldIcon {
+  width: 51px;
+  display: flex;
+  justify-content: center;
+}
+
+.loginField input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  font-family: 'Raleway', sans-serif;
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.loginField input::placeholder {
+  color: #ffffff;
+  opacity: 1;
+}
+
+.loginForgot {
+  align-self: flex-end;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: normal;
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* Show-password toggle at the right end of the password field. It shares the
+   standard button colours (src/styles/buttons.css). The 70px width keeps the
+   30px eye 20px in from the field's edge, as in Figma. */
+.loginShowPassword {
+  flex: none;
+  width: 70px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 5px 5px 0;
+}
+
+/* Dimmed while the password is hidden, full white once it's revealed. */
+.loginShowPassword img {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+
+.loginShowPassword[aria-pressed='true'] img {
+  opacity: 1;
+}
+
+/* Size and layout only; colours and hover come from the shared .button class. */
+.loginButton {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  font-size: 25px;
+}
+
+/* The Google "G" is clipped by its own mask shape, as in Figma. */
+.googleIconMask {
+  position: relative;
+  flex: none;
+  width: 39.163px;
+  height: 40px;
+  -webkit-mask: url('../../assets/login/google-mask.svg') 0.292px 0.171px /
+    39.163px 40px no-repeat;
+  mask: url('../../assets/login/google-mask.svg') 0.292px 0.171px / 39.163px
+    40px no-repeat;
+}
+
+.googleIconMask img {
+  position: absolute;
+  left: -0.462px;
+  top: -1.648px;
+}
+
+/* ---------- Bottom card: dashboard preview ---------- */
+
+.loginBottom {
+  background-color: rgba(17, 17, 17, 0.6);
+  border-radius: 0 0 10px 10px;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.previewHeading {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.previewContent {
+  display: flex;
+  gap: 40px;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 200px);
+  column-gap: 30px;
+  row-gap: 40px;
+}
+
+.stat,
+.condition {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.previewRight {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.statLabel {
+  height: 26px;
+  font-size: 22px;
+  font-weight: 300;
+}
+
+.statCard {
+  position: relative;
+  width: 200px;
+  height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #000000;
+  border-radius: 10px;
+}
+
+.statValue {
+  font-family: 'Roboto', sans-serif;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: 0.48px;
+}
+
+.statValueUnit {
+  font-size: 20px;
+}
+
+/* Small unit tag pinned to the card's bottom-left corner. */
+.statUnit {
+  position: absolute;
+  left: 10px;
+  top: 60px;
+  font-size: 10px;
+  font-weight: 300;
+}
+
+.conditionBar {
+  position: relative;
+  width: 300px;
+  height: 75px;
+  display: flex;
+}
+
+.conditionBar > div {
+  flex: 1;
+}
+
+.conditionGood {
+  background-color: #264e31;
+  border-radius: 10px 0 0 10px;
+}
+
+.conditionFair {
+  background-color: #5d4c2d;
+}
+
+.conditionBad {
+  background-color: #592e2e;
+  border-radius: 0 10px 10px 0;
+}
+
+/* Indicator line centred over the bar. */
+.conditionLine {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Chart layers are stacked images, positioned as in the Figma group. */
+.previewChart {
+  position: relative;
+  width: 294.453px;
+  height: 126px;
+  background-color: #000000;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.previewChart img {
+  position: absolute;
+}
+
+.chartGridV {
+  left: 14.48px;
+  top: 0;
+}
+
+.chartGridH {
+  left: 0;
+  top: 3.2px;
+}
+
+.chartLines {
+  left: 32.82px;
+  top: 23.36px;
+}

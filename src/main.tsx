@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 
 import App from './app/app';
 import './styles/meshBackground';
+import './styles/buttons.css';
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement

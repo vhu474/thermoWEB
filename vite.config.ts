@@ -11,6 +11,9 @@ export default defineConfig({
   server: {
     port: 4200,
     host: 'localhost',
+    // Nx rewrites its cache while Google Drive syncs it, which crashes
+    // Vite's file watcher. Nothing in there affects the app.
+    watch: { ignored: ['**/.nx/**'] },
   },
 
   preview: {
