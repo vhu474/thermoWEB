@@ -2,7 +2,9 @@ import React from 'react';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Auth, signOut, onAuthStateChanged } from 'firebase/auth';
+import { useAuthState } from 'react-firebase-hooks/auth';
 import { Button, Card, Grid } from '@mui/material';
+import '../../styles/body.css';
 import './FilesPage.css';
 import { unfilledForm } from '../../components/Form';
 import 'firebase/auth';
@@ -22,6 +24,7 @@ const alternatingColours = ['#e7e7e7', '#fbfcff'];
 
 const FilesPage = (props: { auth: Auth }) => {
   const navigate = useNavigate();
+  const [user] = useAuthState(props.auth);
 
   const handleSignOut = async () => {
     await signOut(props.auth);
@@ -33,7 +36,8 @@ const FilesPage = (props: { auth: Auth }) => {
         navigate('/');
       }
     });
-  });
+    return unsubscribe;
+  }, [props.auth, navigate]);
 
   const handleButton = async () => {
     listAll(storageRef).then((res) => {
@@ -57,13 +61,15 @@ const FilesPage = (props: { auth: Auth }) => {
         <Grid item xs={11} container alignContent={'center'}>
           <div className="container">
             <div className="photo">
-              <img src={props.auth.currentUser?.photoURL as string} />
+              {user?.photoURL && (
+                <img src={user.photoURL} referrerPolicy="no-referrer" />
+              )}
             </div>
             <div className="text">
               <div className="header1">
-                {props.auth.currentUser?.displayName}
+                {user?.displayName}
                 <br />
-                {props.auth.currentUser?.email}
+                {user?.email}
               </div>
             </div>
           </div>
@@ -112,13 +118,15 @@ const FilesPage = (props: { auth: Auth }) => {
         <Grid item xs={11} container alignContent={'center'}>
           <div className="container">
             <div className="photo">
-              <img src={props.auth.currentUser?.photoURL as string} />
+              {user?.photoURL && (
+                <img src={user.photoURL} referrerPolicy="no-referrer" />
+              )}
             </div>
             <div className="text">
               <div className="header1">
-                {props.auth.currentUser?.displayName}
+                {user?.displayName}
                 <br />
-                {props.auth.currentUser?.email}
+                {user?.email}
               </div>
             </div>
           </div>
@@ -130,7 +138,7 @@ const FilesPage = (props: { auth: Auth }) => {
           justifyContent={'center'}
           alignContent={'center'}
         >
-          <IconButton>
+          <IconButton aria-label="signOut" onClick={handleSignOut}>
             <LogoutIcon fontSize="large" />
           </IconButton>
         </Grid>

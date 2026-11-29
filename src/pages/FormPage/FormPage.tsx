@@ -2,7 +2,9 @@ import React from 'react';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Auth, signOut, onAuthStateChanged } from 'firebase/auth';
+import { useAuthState } from 'react-firebase-hooks/auth';
 import { Button, Card, Grid } from '@mui/material';
+import '../../styles/body.css';
 import './FormPage.css';
 import { unfilledForm } from '../../components/Form';
 import 'firebase/auth';
@@ -18,6 +20,7 @@ const alternatingColours = ['#e7e7e7', '#fbfcff'];
 
 const FormPage = (props: { auth: Auth }) => {
   const navigate = useNavigate();
+  const [user] = useAuthState(props.auth);
   const [blob, setBlob] = useState<Blob>(new Blob());
 
   const handleSignOut = async () => {
@@ -30,7 +33,8 @@ const FormPage = (props: { auth: Auth }) => {
         navigate('/');
       }
     });
-  });
+    return unsubscribe;
+  }, [props.auth, navigate]);
 
   const handlePrint = () => {
     console.log(props.auth.currentUser);
@@ -63,13 +67,15 @@ const FormPage = (props: { auth: Auth }) => {
         <Grid item xs={6} container alignContent={'center'}>
           <div className="container">
             <div className="photo">
-              <img src={props.auth.currentUser?.photoURL as string} />
+              {user?.photoURL && (
+                <img src={user.photoURL} referrerPolicy="no-referrer" />
+              )}
             </div>
             <div className="text">
               <div className="header1">
-                {props.auth.currentUser?.displayName}
+                {user?.displayName}
                 <br />
-                {props.auth.currentUser?.email}
+                {user?.email}
               </div>
             </div>
           </div>

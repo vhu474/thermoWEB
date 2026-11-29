@@ -1,23 +1,2 @@
 /* You can add global styles to this file, and also import other style files */
-html,
-body {
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-}
-
-body {
-  background-image: linear-gradient(
-    to left bottom,
-    #ff8b8f,
-    #ef88b0,
-    #cf8dca,
-    #a494d6,
-    #769ad4
-  );
-  background-size: cover;
-  background-repeat: no-repeat;
-  display: flex;
-  justify-content: center; /* Centers horizontally */
-  align-items: center;
-}
+/* The shared body/background style lives in styles/body.css and is imported by each page. */

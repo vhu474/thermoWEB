@@ -2,6 +2,7 @@ import React from 'react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '@mui/material';
+import '../../styles/body.css';
 import './HomePage.css';
 import thermoFLOIcon from '../../assets/thermoFLO_Final_colour.png';
 import googleIcon from '../../assets/google_icon.png';

@@ -1,0 +1,39 @@
+/* Shared body style imported by every page. Change the background here. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background-color: #000000;
+  /* Mesh gradient from jukeboxprint.com/tools/gradient-maker, adapted for CSS.
+     The black points are left out: background-color is already black, and as
+     CSS layers they would cover the coloured blobs instead of blending with them.
+     "in oklab" matches the generator's colour blending; the extra stops give a
+     softer fade-out like its Blend setting. */
+  background-image: radial-gradient(
+      ellipse 70% 70% at 59% 69% in oklab,
+      #6e090a 0%,
+      rgb(110 9 10 / 0.5) 35%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 60% 70% at 83% 58% in oklab,
+      #284169 0%,
+      rgb(40 65 105 / 0.5) 35%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 60% 60% at 19% 84% in oklab,
+      #3e2600 0%,
+      rgb(62 38 0 / 0.5) 35%,
+      transparent 75%
+    );
+  background-size: cover;
+  background-repeat: no-repeat;
+  display: flex;
+  justify-content: center; /* Centers horizontally */
+  align-items: center; /* Centers vertically */
+}
