@@ -1,6 +1,10 @@
 .mainDiv {
   width: 80vw;
   height: 100vh;
+  box-sizing: border-box;
+  /* The page itself doesn't scroll (see body.css), so a long list scrolls
+     in here. */
+  overflow-y: auto;
   justify-content: center; /* Centers horizontally */
   align-items: start; /* Centers vertically */
   flex-direction: column;
@@ -52,4 +56,39 @@
   font-size: 1.5vh;
   text-align: left;
   padding: 1.5vw;
+}
+
+/* Long file names are cut off with "…" rather than wrapping the row. */
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Folder rows: the whole row is a button that opens the folder. */
+.rowButton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1vh;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.rowButton:hover,
+.rowButton:focus-visible {
+  text-decoration: underline;
+}
+
+/* "Try again" after a failed load. */
+.linkButton {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: #284169;
+  text-decoration: underline;
+  cursor: pointer;
 }

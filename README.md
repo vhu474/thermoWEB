@@ -32,7 +32,9 @@ A monorepo for the ThermoFLO Smart IoT web platform.
 - **Source control and deployment:** The source code is hosted on GitHub, and GitHub Actions automatically builds and deploys the site to Firebase.
 - **Authentication:** Sign-in is handled by Firebase Authentication and configured in the Firebase and Google Cloud consoles.
 
-Users sign in with their Google account (only `@thermoflo` emails are accepted). They can then see and manage files stored in Firebase Storage.
+Anyone can sign in, either with Google or with a one-time link emailed to them (no passwords). Files are kept in Firebase Storage, and its security rules only let `@thermoflo` accounts read or write them. Google's servers enforce those rules, so other accounts can sign in but can't access any files.
+
+After signing in, the files page lists the bucket's folders and files, with each file's size, date and a download link. Accounts without access see a message saying so instead.
 
 ---
 
@@ -132,18 +134,20 @@ thermoWEB/
 ├── public/                # Static files copied as-is into the build
 ├── src/
 │   ├── app/               # Root component and page routes (app.tsx)
-│   ├── assets/            # Images (logo, Google icon)
-│   ├── components/        # Reusable pieces (Form.tsx)
+│   ├── assets/            # Images (logo, icons, login artwork)
+│   ├── auth/              # Sign-in logic (email link + Google) and its tests
+│   ├── storage/           # Lists files in Firebase Storage, and its tests
 │   ├── pages/
-│   │   ├── HomePage/      # Sign-in page  →  /
-│   │   ├── FilesPage/     # File list after sign-in  →  /FilesPage
-│   │   └── FormPage/      # Form page
+│   │   ├── LoginPage/     # Sign-in page  →  /
+│   │   └── FilesPage/     # Files in Storage, after sign-in  →  /FilesPage
+│   ├── styles/            # Shared styles and the WebGL background
+│   ├── firebase.ts        # Firebase project settings; sets up Auth and Storage once
 │   ├── main.tsx           # Entry point: starts React
 │   └── styles.css         # Global styles
-├── firebaseConfig.tsx     # Firebase project settings
 ├── firebase.json          # Firebase Hosting config
+├── storage.rules          # Copy of the live Storage security rules
 ├── index.html             # The single HTML page the app loads into
-├── vite.config.ts         # Vite build settings
+├── vite.config.ts         # Vite build and test settings
 ├── nx.json / project.json # Nx settings
 └── package.json           # Dependencies and npm scripts
 ```

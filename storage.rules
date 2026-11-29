@@ -1,0 +1,21 @@
+// Firebase Storage security rules: anyone can sign in, but only
+// @thermoflo.co.nz accounts can read or write files.
+//
+// These are a copy of the live rules, which are edited in the Firebase
+// Console (Storage → Rules). The GitHub deploy only publishes Hosting, so
+// keep this file in step with the console by hand.
+// https://console.firebase.google.com/project/thermoweb-d52d3/storage/rules
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      // Signed in, with an email the account has proved it owns (Google and
+      // email-link sign-ins always are), ending exactly in @thermoflo.co.nz.
+      // The dots are in [.] so they don't match any character.
+      allow read, write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.matches('.*@thermoflo[.]co[.]nz');
+    }
+  }
+}

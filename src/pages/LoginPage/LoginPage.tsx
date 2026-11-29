@@ -195,11 +195,7 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
       <div className="loginTile">
         <section className="loginCard loginTop">
           <div className="loginHalf">
-            <img
-              className="loginLogo"
-              src={logo}
-              alt="thermoFLO"
-            />
+            <img className="loginLogo" src={logo} alt="thermoFLO" />
           </div>
 
           <div className="loginHalf">
