@@ -15,10 +15,22 @@ import Pagination from '@mui/material/Pagination';
 import CreateNewFolderIcon from '@mui/icons-material/CreateNewFolder';
 import IconButton from '@mui/material/IconButton';
 import LogoutIcon from '@mui/icons-material/Logout';
+import PersonIcon from '@mui/icons-material/Person';
 
 const app = initializeApp(firebaseConfig);
 const storage = getStorage();
 const storageRef = ref(storage);
+
+// Google sign-ins have a profile photo; email sign-ins don't, so they get a
+// default icon of the same size.
+const UserPhoto = ({ photoURL }: { photoURL?: string | null }) =>
+  photoURL ? (
+    <img src={photoURL} referrerPolicy="no-referrer" alt="" />
+  ) : (
+    <div className="photoDefault" aria-hidden="true">
+      <PersonIcon />
+    </div>
+  );
 
 const alternatingColours = ['#e7e7e7', '#fbfcff'];
 
@@ -61,9 +73,7 @@ const FilesPage = (props: { auth: Auth }) => {
         <Grid item xs={11} container alignContent={'center'}>
           <div className="container">
             <div className="photo">
-              {user?.photoURL && (
-                <img src={user.photoURL} referrerPolicy="no-referrer" />
-              )}
+              <UserPhoto photoURL={user?.photoURL} />
             </div>
             <div className="text">
               <div className="header1">
@@ -118,9 +128,7 @@ const FilesPage = (props: { auth: Auth }) => {
         <Grid item xs={11} container alignContent={'center'}>
           <div className="container">
             <div className="photo">
-              {user?.photoURL && (
-                <img src={user.photoURL} referrerPolicy="no-referrer" />
-              )}
+              <UserPhoto photoURL={user?.photoURL} />
             </div>
             <div className="text">
               <div className="header1">

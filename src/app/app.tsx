@@ -1,7 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import styles from './app.module.css';
 import { Routes, Route } from 'react-router-dom';
-import HomePage from '../pages/HomePage/HomePage';
 import FilesPage from '../pages/FilesPage/FilesPage';
 import LoginPage from '../pages/LoginPage/LoginPage';
 import { initializeApp } from 'firebase/app';
@@ -30,9 +29,8 @@ const storageRef = ref(storage, 'file.json');
 export const auth = getAuth(app);
 const App = () => (
   <Routes>
-    <Route path="/" element={<HomePage auth={auth} />} />
+    <Route path="/" element={<LoginPage auth={auth} />} />
     <Route path="/FilesPage" element={<FilesPage auth={auth} />} />
-    <Route path="/LoginPage" element={<LoginPage />} />
   </Routes>
 );
 
