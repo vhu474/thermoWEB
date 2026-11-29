@@ -161,6 +161,13 @@
   font-size: calc(25 * var(--u));
 }
 
+/* While a sign-in is running both buttons ignore clicks, but they keep their
+   full colour: the email pop-up or Google window already shows what's
+   happening, and dimming both was confusing. */
+.button.loginButton:disabled {
+  opacity: 1;
+}
+
 /* The Google "G" is clipped by its own mask shape, as in Figma. */
 .googleIconMask {
   position: relative;
