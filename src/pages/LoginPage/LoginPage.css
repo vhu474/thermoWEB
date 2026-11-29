@@ -27,11 +27,18 @@
   height: calc(1000 * var(--u));
   max-height: 100dvh;
   overflow-y: auto;
+  /* Still scrolls, but without a visible scroll bar. */
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   border-radius: calc(10 * var(--u));
   font-family: 'Raleway', sans-serif;
   color: #ffffff;
+}
+
+/* Same, for Chrome and Safari versions without scrollbar-width. */
+.loginTile::-webkit-scrollbar {
+  display: none;
 }
 
 .loginTile p {
