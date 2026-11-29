@@ -207,7 +207,7 @@
 .preview {
   display: flex;
   flex-direction: column;
-  gap: calc(20 * var(--u));
+  gap: calc(40 * var(--u));
 }
 
 .previewHeading {
@@ -305,12 +305,13 @@
   border-radius: 0 calc(10 * var(--u)) calc(10 * var(--u)) 0;
 }
 
-/* Indicator line centred over the bar. */
+/* Indicator line with its centre tick, centred over the bar. */
 .conditionLine {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(201 * var(--u));
+  width: calc(200 * var(--u));
+  height: calc(10 * var(--u));
   transform: translate(-50%, -50%);
 }
 

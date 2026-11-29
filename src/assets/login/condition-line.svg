@@ -1,3 +1,4 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="201" height="1" viewBox="0 0 201 1" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path id="Line 28" d="M0.5 0.5H200.5" stroke-linecap="round" stroke="white"/>
+<svg width="200" height="10" viewBox="0 0 200 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Line 28" d="M0 5H200" stroke="white" stroke-width="3"/>
+<path id="Line 29" d="M100 0V10" stroke="white" stroke-width="3"/>
 </svg>
