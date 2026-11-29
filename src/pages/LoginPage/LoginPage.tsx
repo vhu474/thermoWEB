@@ -191,6 +191,7 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
         <section className="loginCard loginTop">
           <div className="loginHalf">
             <img
+              className="loginLogo"
               src={logo}
               alt="Welcome to thermoFLO Smart Monitoring. Get started with us"
             />

@@ -1,14 +1,35 @@
-/* Login page, from the Figma design "Group 1788".
-   Sizes are in px to match the design. Content is centred inside each card
-   with flexbox, and spacing comes from `gap` rather than margins/padding. */
+/* Login page, from the Figma design "Group 1791" (990 x 1000 tile on a
+   1920 x 1080 screen).
+
+   Every size is a multiple of --u, one Figma pixel scaled to the screen, so
+   the layout keeps the design's proportions at any size:
+   - Landscape screens: the tile is as big as fits in the window, keeping
+     the design's 1080-high frame (so ~880px tall in a 1080p browser) and up
+     to about 92% of the width. Narrow windows, such as split screen, get a
+     wider tile rather than a fixed share of a 1920-wide screen.
+   - Portrait screens (phones): the two halves stack into one column about
+     92% of the screen's width.
+   The tile scrolls if it's ever taller than the window.
+
+   Content is centred inside each card with flexbox, and spacing comes from
+   `gap` rather than margins/padding where possible. */
+
+.loginTile,
+.loginDialogBackdrop {
+  /* Fit the 990-wide tile (plus side room: 990/1076 = 92% of the width) and
+     the design's 1080-high frame inside the window. */
+  --u: min(100vw / 1076, 100vh / 1080);
+}
 
 /* Card 1: the whole tile. */
 .loginTile {
-  width: 990px;
-  height: 1000px;
+  width: calc(990 * var(--u));
+  height: calc(1000 * var(--u));
+  max-height: 100dvh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  border-radius: 10px;
+  border-radius: calc(10 * var(--u));
   font-family: 'Raleway', sans-serif;
   color: #ffffff;
 }
@@ -21,7 +42,8 @@
 
 /* Cards 2 and 3: the top and bottom halves. */
 .loginCard {
-  height: 500px;
+  flex: none;
+  height: calc(500 * var(--u));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -31,7 +53,7 @@
 
 .loginTop {
   background-color: rgba(0, 0, 0, 0.8);
-  border-radius: 10px 10px 0 0;
+  border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0;
 }
 
 /* The top card is split into two equal halves, each centring its content. */
@@ -43,42 +65,44 @@
   justify-content: center;
 }
 
-.loginHalf > img {
+.loginLogo {
   display: block;
+  width: calc(360 * var(--u));
+  height: auto;
 }
 
 .loginForm {
   position: relative;
-  width: 400px;
+  width: calc(400 * var(--u));
   display: flex;
   flex-direction: column;
-  gap: 33px;
+  gap: calc(23 * var(--u));
 }
 
 /* Title + email field. */
 .loginFormGroup {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: calc(10 * var(--u));
 }
 
 /* Email sign-in, "OR", Google sign-in. */
 .loginActions {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: calc(20 * var(--u));
 }
 
 /* "VERIFY VIA EMAIL" + the SIGN IN button. */
 .loginVerifyGroup {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: calc(10 * var(--u));
 }
 
 .loginFormTitle,
 .loginFormLabel {
-  font-size: 21px;
+  font-size: calc(21 * var(--u));
   font-weight: 700;
 }
 
@@ -87,19 +111,25 @@
 }
 
 .loginField {
-  height: 50px;
+  height: calc(50 * var(--u));
   display: flex;
   align-items: center;
-  gap: 5px;
   background-color: #111111;
-  border-radius: 5px;
+  border-radius: calc(5 * var(--u));
 }
 
 /* Fixed-width slot so the icon sits where Figma puts it, before the text. */
 .loginFieldIcon {
-  width: 51px;
+  flex: none;
+  width: calc(51 * var(--u));
   display: flex;
   justify-content: center;
+}
+
+.loginFieldIcon img {
+  display: block;
+  width: calc(30.84 * var(--u));
+  height: auto;
 }
 
 .loginField input {
@@ -111,7 +141,7 @@
   background: transparent;
   color: #ffffff;
   font-family: 'Raleway', sans-serif;
-  font-size: 21px;
+  font-size: calc(21 * var(--u));
   font-weight: 500;
 }
 
@@ -122,118 +152,123 @@
 
 /* Size and layout only; colours and hover come from the shared .button class. */
 .loginButton {
-  height: 70px;
+  height: calc(70 * var(--u));
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  font-size: 25px;
+  gap: calc(20 * var(--u));
+  border-radius: calc(10 * var(--u));
+  font-size: calc(25 * var(--u));
 }
 
 /* The Google "G" is clipped by its own mask shape, as in Figma. */
 .googleIconMask {
   position: relative;
   flex: none;
-  width: 39.163px;
-  height: 40px;
-  -webkit-mask: url('../../assets/login/google-mask.svg') 0.292px 0.171px /
-    39.163px 40px no-repeat;
-  mask: url('../../assets/login/google-mask.svg') 0.292px 0.171px / 39.163px
-    40px no-repeat;
+  width: calc(39.163 * var(--u));
+  height: calc(40 * var(--u));
+  -webkit-mask: url('../../assets/login/google-mask.svg') no-repeat;
+  mask: url('../../assets/login/google-mask.svg') no-repeat;
+  -webkit-mask-position: calc(0.292 * var(--u)) calc(0.171 * var(--u));
+  mask-position: calc(0.292 * var(--u)) calc(0.171 * var(--u));
+  -webkit-mask-size: calc(39.163 * var(--u)) calc(40 * var(--u));
+  mask-size: calc(39.163 * var(--u)) calc(40 * var(--u));
 }
 
 .googleIconMask img {
   position: absolute;
-  left: -0.462px;
-  top: -1.648px;
+  left: calc(-0.462 * var(--u));
+  top: calc(-1.648 * var(--u));
+  width: calc(40.688 * var(--u));
+  height: auto;
 }
 
 /* ---------- Bottom card: dashboard preview ---------- */
 
 .loginBottom {
   background-color: rgba(17, 17, 17, 0.6);
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 calc(10 * var(--u)) calc(10 * var(--u));
 }
 
 .preview {
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: calc(30 * var(--u));
 }
 
 .previewHeading {
   margin: 0;
-  font-size: 36px;
+  font-size: calc(36 * var(--u));
   font-weight: 700;
   line-height: normal;
 }
 
 .previewContent {
   display: flex;
-  gap: 40px;
+  gap: calc(40 * var(--u));
 }
 
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(2, 200px);
-  column-gap: 30px;
-  row-gap: 40px;
+  grid-template-columns: repeat(2, calc(200 * var(--u)));
+  column-gap: calc(30 * var(--u));
+  row-gap: calc(40 * var(--u));
 }
 
 .stat,
 .condition {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: calc(5 * var(--u));
 }
 
 .previewRight {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: calc(20 * var(--u));
 }
 
 .statLabel {
-  height: 26px;
-  font-size: 22px;
+  height: calc(26 * var(--u));
+  font-size: calc(22 * var(--u));
   font-weight: 300;
 }
 
 .statCard {
   position: relative;
-  width: 200px;
-  height: 75px;
+  width: calc(200 * var(--u));
+  height: calc(75 * var(--u));
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: #000000;
-  border-radius: 10px;
+  border-radius: calc(10 * var(--u));
 }
 
 .statValue {
   font-family: 'Roboto', sans-serif;
-  font-size: 32px;
+  font-size: calc(32 * var(--u));
   font-weight: 500;
-  letter-spacing: 0.48px;
+  letter-spacing: calc(0.48 * var(--u));
 }
 
 .statValueUnit {
-  font-size: 20px;
+  font-size: calc(20 * var(--u));
 }
 
 /* Small unit tag pinned to the card's bottom-left corner. */
 .statUnit {
   position: absolute;
-  left: 10px;
-  top: 60px;
-  font-size: 10px;
+  left: calc(10 * var(--u));
+  top: calc(60 * var(--u));
+  font-size: calc(10 * var(--u));
   font-weight: 300;
 }
 
 .conditionBar {
   position: relative;
-  width: 300px;
-  height: 75px;
+  width: calc(300 * var(--u));
+  height: calc(75 * var(--u));
   display: flex;
 }
 
@@ -243,7 +278,7 @@
 
 .conditionGood {
   background-color: #264e31;
-  border-radius: 10px 0 0 10px;
+  border-radius: calc(10 * var(--u)) 0 0 calc(10 * var(--u));
 }
 
 .conditionFair {
@@ -252,7 +287,7 @@
 
 .conditionBad {
   background-color: #592e2e;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 calc(10 * var(--u)) calc(10 * var(--u)) 0;
 }
 
 /* Indicator line centred over the bar. */
@@ -260,36 +295,41 @@
   position: absolute;
   left: 50%;
   top: 50%;
+  width: calc(201 * var(--u));
   transform: translate(-50%, -50%);
 }
 
 /* Chart layers are stacked images, positioned as in the Figma group. */
 .previewChart {
   position: relative;
-  width: 294.453px;
-  height: 126px;
+  width: calc(300 * var(--u));
+  height: calc(126 * var(--u));
   background-color: #000000;
-  border-radius: 10px;
+  border-radius: calc(10 * var(--u));
   overflow: hidden;
 }
 
 .previewChart img {
   position: absolute;
+  height: auto;
 }
 
 .chartGridV {
-  left: 14.48px;
+  left: calc(14.754 * var(--u));
   top: 0;
+  width: calc(271.492 * var(--u));
 }
 
 .chartGridH {
   left: 0;
-  top: 3.2px;
+  top: calc(3.2 * var(--u));
+  width: calc(300 * var(--u));
 }
 
 .chartLines {
-  left: 32.82px;
-  top: 23.36px;
+  left: calc(33.46 * var(--u));
+  top: calc(23.36 * var(--u));
+  width: calc(231.534 * var(--u));
 }
 
 /* ---------- Sign-in messages and pop-up ---------- */
@@ -297,11 +337,11 @@
 /* Shown under the buttons without moving the centred form. */
 .loginTile .loginMessage {
   position: absolute;
-  top: calc(100% + 15px);
+  top: calc(100% + 10 * var(--u));
   left: 0;
   right: 0;
   white-space: normal;
-  font-size: 16px;
+  font-size: calc(16 * var(--u));
   font-weight: 500;
   line-height: 1.4;
   color: #ff8a80;
@@ -321,15 +361,15 @@
 .loginDialogForm {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: calc(20 * var(--u));
 }
 
 .loginDialog {
-  width: 480px;
+  width: calc(480 * var(--u));
   box-sizing: border-box;
-  padding: 40px;
+  padding: calc(40 * var(--u));
   background-color: rgba(0, 0, 0, 0.9);
-  border-radius: 10px;
+  border-radius: calc(10 * var(--u));
   font-family: 'Raleway', sans-serif;
   color: #ffffff;
 }
@@ -339,30 +379,83 @@
 }
 
 .loginDialogTitle {
-  font-size: 25px;
+  font-size: calc(25 * var(--u));
   font-weight: 600;
 }
 
 .loginDialogText {
-  font-size: 18px;
+  font-size: calc(18 * var(--u));
   font-weight: 500;
   line-height: 1.4;
 }
 
 .loginDialogNote {
-  font-size: 16px;
+  font-size: calc(16 * var(--u));
   opacity: 0.7;
 }
 
 .loginDialogButton {
-  flex: 1;
-  height: 60px;
-  font-size: 20px;
+  flex: none;
+  height: calc(60 * var(--u));
+  border-radius: calc(10 * var(--u));
+  font-size: calc(20 * var(--u));
 }
 
 /* A single button centred under the text, rather than full width. */
 .loginDialogButtonCentered {
-  flex: none;
   align-self: center;
-  width: 190px;
+  width: calc(190 * var(--u));
+}
+
+/* ---------- Phones and other portrait screens ---------- */
+
+@media (orientation: portrait) {
+  /* The 495-wide column fills 495/540 = about 92% of the width, which keeps
+     it above the 75% minimum with a little breathing room at the sides. */
+  .loginTile,
+  .loginDialogBackdrop {
+    --u: calc(100vw / 540);
+  }
+
+  .loginTile {
+    width: calc(495 * var(--u));
+    height: auto;
+  }
+
+  /* Cards grow to fit their stacked content. */
+  .loginCard {
+    height: auto;
+    padding: calc(40 * var(--u)) 0;
+  }
+
+  .loginTop {
+    flex-direction: column;
+    gap: calc(40 * var(--u));
+  }
+
+  .loginHalf {
+    flex: none;
+    height: auto;
+  }
+
+  /* On top of each other, centred, with the heading scaled to the column. */
+  .preview {
+    align-items: center;
+  }
+
+  .previewHeading {
+    font-size: calc(28 * var(--u));
+    text-align: center;
+  }
+
+  .previewContent {
+    flex-direction: column;
+    align-items: center;
+    gap: calc(40 * var(--u));
+  }
+
+  /* Sits below the form, so it adds to the card's height instead. */
+  .loginTile .loginMessage {
+    position: static;
+  }
 }
