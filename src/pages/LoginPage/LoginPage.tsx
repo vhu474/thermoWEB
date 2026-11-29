@@ -46,6 +46,8 @@ type Dialog =
   | { kind: 'confirmEmail' }
   // The link was opened in another tab, which has carried on into the app.
   | { kind: 'signedInElsewhere' }
+  // Google's sign-in window is open; it closes this when it finishes.
+  | { kind: 'googleWindow' }
   | null;
 
 const sameEmail = (a?: string | null, b?: string | null) =>
@@ -148,6 +150,7 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
     awaitingLink.current = false;
     setBusy(true);
     setMessage('');
+    setDialog({ kind: 'googleWindow' });
     try {
       const pending = await signInWithGoogle(auth);
       if (pending) {
@@ -161,6 +164,10 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
       if (!isPopupClosed(error)) setMessage(describeAuthError(error));
     } finally {
       setBusy(false);
+      // The Google window has finished or been closed.
+      setDialog((current) =>
+        current?.kind === 'googleWindow' ? null : current
+      );
     }
   };
 
@@ -331,6 +338,22 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
                 <p className="loginDialogText">
                   Please close this tab. You are now signed in on the other tab
                   that opened from your email link.
+                </p>
+              </>
+            ) : dialog.kind === 'googleWindow' ? (
+              <>
+                <p id="loginDialogTitle" className="loginDialogTitle">
+                  CONTINUE WITH GOOGLE
+                </p>
+                <p className="loginDialogText">
+                  A Google sign-in window has opened. Choose your account in
+                  that window to finish signing in. This page will continue
+                  automatically once you are done.
+                </p>
+                <p className="loginDialogText loginDialogNote">
+                  Can’t see it? It may be behind this window, or your browser
+                  may have blocked it. Allow pop-ups for this site and try
+                  again.
                 </p>
               </>
             ) : (

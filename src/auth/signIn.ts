@@ -111,13 +111,19 @@ export const isPopupClosed = (error: unknown) =>
 
 /** Plain-English message for a Firebase auth error. */
 export const describeAuthError = (error: unknown) => {
+  // The exact Firebase code, for checking in the browser console (F12).
+  console.warn('Sign-in error:', errorCode(error) || error);
   switch (errorCode(error)) {
     case 'auth/invalid-email':
     case 'auth/missing-email':
       return 'That email address doesn’t look right.';
+    // Firebase's short-term anti-spam block, for too many requests from this
+    // browser or to this address. It lifts by itself.
     case 'auth/too-many-requests':
-    case 'auth/quota-exceeded':
       return 'Too many attempts. Wait a few minutes and try again.';
+    // The project's daily email limit (5 a day on the free Spark plan).
+    case 'auth/quota-exceeded':
+      return 'Email sign-in is unavailable for today. Please sign in with Google.';
     case 'auth/network-request-failed':
       return 'Couldn’t reach the server. Check your connection.';
     case 'auth/popup-blocked':
