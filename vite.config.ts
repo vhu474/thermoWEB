@@ -11,9 +11,16 @@ export default defineConfig({
   server: {
     port: 4200,
     host: 'localhost',
-    // Nx rewrites its cache while Google Drive syncs it, which crashes
-    // Vite's file watcher. Nothing in there affects the app.
-    watch: { ignored: ['**/.nx/**'] },
+    watch: {
+      // Google Drive doesn't send file-change events, so without polling
+      // edits never reach the browser.
+      usePolling: true,
+      interval: 300,
+      // Nx rewrites its cache while Google Drive syncs it, which crashes
+      // Vite's file watcher. Nothing in there affects the app. Skipping
+      // node_modules also keeps polling cheap.
+      ignored: ['**/.nx/**', '**/node_modules/**'],
+    },
   },
 
   preview: {

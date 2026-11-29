@@ -1,4 +1,4 @@
-/* Login page, from the Figma design "Group 1791" (990 x 1000 tile on a
+/* Login page, from the Figma page "ThermoFLO IoT" (990 x 1000 tile on a
    1920 x 1080 screen).
 
    Every size is a multiple of --u, one Figma pixel scaled to the screen, so
@@ -83,7 +83,7 @@
   width: calc(400 * var(--u));
   display: flex;
   flex-direction: column;
-  gap: calc(23 * var(--u));
+  gap: calc(33 * var(--u));
 }
 
 /* Title + email field. */
@@ -207,7 +207,7 @@
 .preview {
   display: flex;
   flex-direction: column;
-  gap: calc(30 * var(--u));
+  gap: calc(20 * var(--u));
 }
 
 .previewHeading {
@@ -236,10 +236,11 @@
   gap: calc(5 * var(--u));
 }
 
+/* 106 + 16 + 130 = 252, level with the bottom of the stats grid. */
 .previewRight {
   display: flex;
   flex-direction: column;
-  gap: calc(20 * var(--u));
+  gap: calc(16 * var(--u));
 }
 
 .statLabel {
@@ -313,37 +314,11 @@
   transform: translate(-50%, -50%);
 }
 
-/* Chart layers are stacked images, positioned as in the Figma group. */
+/* The chart is a single image: grid and lines on a rounded black card. */
 .previewChart {
-  position: relative;
+  display: block;
   width: calc(300 * var(--u));
-  height: calc(126 * var(--u));
-  background-color: #000000;
-  border-radius: calc(10 * var(--u));
-  overflow: hidden;
-}
-
-.previewChart img {
-  position: absolute;
-  height: auto;
-}
-
-.chartGridV {
-  left: calc(14.754 * var(--u));
-  top: 0;
-  width: calc(271.492 * var(--u));
-}
-
-.chartGridH {
-  left: 0;
-  top: calc(3.2 * var(--u));
-  width: calc(300 * var(--u));
-}
-
-.chartLines {
-  left: calc(33.46 * var(--u));
-  top: calc(23.36 * var(--u));
-  width: calc(231.534 * var(--u));
+  height: calc(130 * var(--u));
 }
 
 /* ---------- Sign-in messages and pop-up ---------- */

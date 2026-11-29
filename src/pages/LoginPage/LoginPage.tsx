@@ -17,9 +17,7 @@ import {
 import logo from '../../assets/login/logo.svg';
 import mailIcon from '../../assets/login/mail.svg';
 import googleIcon from '../../assets/login/google.svg';
-import chartGridV from '../../assets/login/chart-grid-v.svg';
-import chartGridH from '../../assets/login/chart-grid-h.svg';
-import chartLines from '../../assets/login/chart-lines.svg';
+import chart from '../../assets/login/chart.svg';
 import conditionLine from '../../assets/login/condition-line.svg';
 
 const stats = [
@@ -200,7 +198,7 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
             <img
               className="loginLogo"
               src={logo}
-              alt="Welcome to thermoFLO Smart Monitoring. Get started with us"
+              alt="thermoFLO"
             />
           </div>
 
@@ -289,11 +287,7 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
                   </div>
                 </div>
 
-                <div className="previewChart">
-                  <img className="chartGridV" src={chartGridV} alt="" />
-                  <img className="chartGridH" src={chartGridH} alt="" />
-                  <img className="chartLines" src={chartLines} alt="" />
-                </div>
+                <img className="previewChart" src={chart} alt="" />
               </div>
             </div>
           </div>
