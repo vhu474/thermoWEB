@@ -1,11 +1,14 @@
 // The client page: a 1000 x 1000 tile from the Figma page "ThermoFLO IoT".
 // - Header: the user's photo, their role and first name, and SIGN OUT.
 // - Column 1: the user's spray booths. Column 2: the selected booth's fields.
-// - Main panel: where the selected field's chart will go.
+// - Main panel: the selected field's chart, plot settings and readings
+//   (FieldPlot.tsx).
 // Booths come from the user's SBI files in /users/{email}/ (src/storage/booths.ts).
+// The open booth and field, and the chart settings, are kept in the URL
+// (plotSettings.ts), so a bookmark opens the same chart.
 
 import { ReactNode, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Auth, onAuthStateChanged, signOut } from 'firebase/auth';
 import { FirebaseStorage } from 'firebase/storage';
 import { useAuthState } from 'react-firebase-hooks/auth';
@@ -15,6 +18,7 @@ import './FilesPage.css';
 import PageHeader from '../../components/PageTile/PageHeader';
 import { isAccessDenied } from '../../storage/files';
 import { Booth, isStaffEmail, loadBooths } from '../../storage/booths';
+import FieldPlot from './FieldPlot';
 
 type Status =
   | { kind: 'loading' }
@@ -27,8 +31,7 @@ const FilesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   const [user] = useAuthState(props.auth);
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  const [boothId, setBoothId] = useState<string | null>(null);
-  const [fieldIndex, setFieldIndex] = useState(0);
+  const [params, setParams] = useSearchParams();
 
   useEffect(
     () =>
@@ -48,12 +51,6 @@ const FilesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
       .then((booths) => {
         if (!current) return;
         setStatus({ kind: 'ready', booths });
-        // Keep the open booth if it's still there, else open the first.
-        setBoothId((open) =>
-          booths.some((booth) => booth.id === open)
-            ? open
-            : booths[0]?.id ?? null
-        );
       })
       .catch((error) => {
         if (!current) return;
@@ -69,13 +66,24 @@ const FilesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
     };
   }, [email, props.storage, attempt]);
 
+  // The booth and field named in the URL, or else the first of each.
   const booths = status.kind === 'ready' ? status.booths : [];
-  const booth = booths.find((b) => b.id === boothId);
-  const field = booth?.fields[fieldIndex];
+  const booth =
+    booths.find((b) => b.id === params.get('booth')) ?? booths[0];
+  const field =
+    booth?.fields.find((f) => f.label === params.get('field')) ??
+    booth?.fields[0];
 
-  const openBooth = (id: string) => {
-    setBoothId(id);
-    setFieldIndex(0);
+  // Settings changes replace the URL rather than adding to the history.
+  const changeParams = (next: URLSearchParams) =>
+    setParams(next, { replace: true });
+
+  const open = (boothId: string, fieldLabel?: string) => {
+    const next = new URLSearchParams(params);
+    next.set('booth', boothId);
+    if (fieldLabel) next.set('field', fieldLabel);
+    else next.delete('field');
+    changeParams(next);
   };
 
   const message = (text: ReactNode) => (
@@ -88,7 +96,7 @@ const FilesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
     <div className="pageTile">
       <PageHeader
         user={user}
-        roleLabel={isStaffEmail(user?.email) ? 'Admin' : 'Client'}
+        roleLabel={isStaffEmail(user?.email) ? 'Administrator' : 'Client'}
         onSignOut={() => signOut(props.auth)}
       />
 
@@ -98,8 +106,8 @@ const FilesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
             key={b.id}
             type="button"
             className="tabButton boothTab"
-            aria-pressed={b.id === boothId}
-            onClick={() => openBooth(b.id)}
+            aria-pressed={b.id === booth?.id}
+            onClick={() => open(b.id)}
           >
             {b.name}
           </button>
@@ -112,8 +120,8 @@ const FilesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
             key={`${index}:${f.label}`}
             type="button"
             className="tabButton"
-            aria-pressed={index === fieldIndex}
-            onClick={() => setFieldIndex(index)}
+            aria-pressed={f === field}
+            onClick={() => open(booth.id, f.label)}
           >
             {f.label}
           </button>
@@ -141,8 +149,15 @@ const FilesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
           !booths.length &&
           message('No spray booths assigned yet.')}
         {booth && !booth.fields.length && message('This booth has no fields yet.')}
-        {/* The chart for `field` goes here. */}
-        {field && <h1 className="visuallyHidden">{field.label}</h1>}
+        {booth && field && (
+          <FieldPlot
+            key={`${booth.id}:${field.label}`}
+            booth={booth}
+            field={field}
+            params={params}
+            onParamsChange={changeParams}
+          />
+        )}
       </main>
     </div>
   );

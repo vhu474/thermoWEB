@@ -6,8 +6,9 @@
 //   once they have a device, so new users are kept here until then).
 // - Column 2: the user's devices, plus ADD DEVICE (asks for the key).
 // - Main panel: the device's name and key (editable) and Delete Device; its
-//   fields, plus ADD FIELD; and the selected field's settings, each saved
-//   as you leave its box, with Delete Field.
+//   fields, plus ADD FIELD; and the selected field's URI, name and units,
+//   each saved as you leave its box, with Delete Field. (Chart settings
+//   aren't stored: customers set them in the client page's URL.)
 
 import {
   FormEvent,
@@ -59,10 +60,6 @@ const draftRows: { key: keyof FieldDraft; label: string }[] = [
   { key: 'url', label: 'Field URI:' },
   { key: 'label', label: 'Field Name:' },
   { key: 'unit', label: 'Field Units:' },
-  { key: 'ymin', label: 'Field Ymin:' },
-  { key: 'ymax', label: 'Field Ymax:' },
-  { key: 'lineWidth', label: 'Field Line Width:' },
-  { key: 'lineColor', label: 'Field Line Color:' },
 ];
 
 const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
@@ -526,7 +523,7 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
     <div className="pageTile adminTile">
       <PageHeader
         user={user}
-        roleLabel="Admin"
+        roleLabel="Administrator"
         onSignOut={() => signOut(props.auth)}
       />
 
@@ -539,7 +536,7 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
             aria-pressed={email === selectedUser}
             onClick={() => selectUser(email)}
           >
-            {email}
+            <EmailLines email={email} />
           </button>
         ))}
         {users.kind === 'ready' && (
@@ -624,6 +621,20 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
         />
       )}
     </div>
+  );
+};
+
+/** An email over two lines: the name, then the @ and domain below it,
+ *  e.g. "vishnu" / "@thermoflo.co.nz". */
+const EmailLines = ({ email }: { email: string }) => {
+  const at = email.lastIndexOf('@');
+  if (at <= 0) return email;
+  return (
+    <>
+      {email.slice(0, at)}
+      <br />
+      {email.slice(at)}
+    </>
   );
 };
 

@@ -4,6 +4,7 @@ import {
   isStaffEmail,
   listUsers,
   loadBooths,
+  normaliseUnit,
   parseBooth,
   saveBooth,
 } from './booths';
@@ -129,8 +130,8 @@ describe('isStaffEmail', () => {
   });
 });
 
-describe('chart settings', () => {
-  it('keeps valid chart settings and drops invalid ones', () => {
+describe('old chart settings', () => {
+  it('ignores chart settings left in older files', () => {
     const parsed = parseBooth('a.json', {
       name: 'A',
       key: 'k',
@@ -146,9 +147,7 @@ describe('chart settings', () => {
       ],
     });
 
-    expect(parsed?.fields).toEqual([
-      { label: 'T', url: 'https://x', ymin: 0, lineWidth: 2, lineColor: '#EE2D30' },
-    ]);
+    expect(parsed?.fields).toEqual([{ label: 'T', url: 'https://x' }]);
   });
 });
 
@@ -184,5 +183,31 @@ describe('deleteBooth', () => {
     expect(firebase.deleteObject).toHaveBeenCalledWith({
       fullPath: 'users/ana@example.com/b1.json',
     });
+  });
+});
+
+describe('normaliseUnit', () => {
+  it.each([
+    ['C', '°C'],
+    ['c', '°C'],
+    [' F ', '°F'],
+    ['deg C', '°C'],
+    ['˚C', '°C'],
+    ['°C', '°C'],
+    ['%', '%'],
+    ['ppm', 'ppm'],
+    ['kW', 'kW'],
+  ])('%s → %s', (unit, shown) => {
+    expect(normaliseUnit(unit)).toBe(shown);
+  });
+
+  it('is applied to units read from a file', () => {
+    expect(
+      parseBooth('a.json', {
+        name: 'A',
+        key: 'k',
+        fields: [{ label: 'T', url: 'https://x', unit: 'C' }],
+      })?.fields[0].unit
+    ).toBe('°C');
   });
 });

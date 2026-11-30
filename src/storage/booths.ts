@@ -9,10 +9,15 @@
 //   "key": "<IoT GURU key for this booth>",
 //   "fields": [
 //     { "label": "Temperature", "unit": "°C",
-//       "url": "https://iotguru.cloud/field/pChrcEl7tBGUUJ2w6joR8Q/temperature",
-//       "ymin": 0, "ymax": 80, "lineWidth": 2, "lineColor": "#EE2D30" }
+//       "url": "https://iotguru.cloud/field/pChrcEl7tBGUUJ2w6joR8Q/temperature" }
 //   ]
 // }
+//
+// "key" is the IoT GURU device key. Reading a field's values needs no key
+// (src/iotguru/measurements.ts), only that the field is public. Chart settings (Y scale, line width and
+// colour) aren't stored: customers set them in the page's URL
+// (src/pages/FilesPage/plotSettings.ts). Older files may still have them;
+// they're ignored, and dropped the next time staff save the booth.
 
 import {
   FirebaseStorage,
@@ -30,13 +35,6 @@ export type BoothField = {
   /** The IoT GURU field page, e.g. https://iotguru.cloud/field/{node}/{field}. */
   url: string;
   unit?: string;
-  /** Chart settings. Missing values fall back to the chart's defaults. */
-  ymin?: number;
-  ymax?: number;
-  /** Line width in px. */
-  lineWidth?: number;
-  /** Line colour, e.g. '#EE2D30'. */
-  lineColor?: string;
 };
 
 export type Booth = {
@@ -58,23 +56,23 @@ export const userFolder = (email: string) => `users/${email.toLowerCase()}`;
 const isText = (value: unknown): value is string =>
   typeof value === 'string' && value.trim() !== '';
 
-const isNumber = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value);
+/**
+ * A unit as it should read: a bare "C" or "F" (or "deg C", or a lookalike
+ * ring such as "˚C") gets a proper degree sign, as "°C" or "°F", since the
+ * ° is awkward to type. Anything else is kept as typed, trimmed.
+ */
+export const normaliseUnit = (unit: string) => {
+  const match = unit
+    .trim()
+    .match(/^(?:deg(?:rees?)?\s*|[°˚º]\s*)?([cf])$/i);
+  return match ? `°${match[1].toUpperCase()}` : unit.trim();
+};
 
 const parseField = (field: unknown): BoothField | null => {
   if (typeof field !== 'object' || field === null) return null;
-  const { label, url, unit, ymin, ymax, lineWidth, lineColor } =
-    field as Record<string, unknown>;
+  const { label, url, unit } = field as Record<string, unknown>;
   if (!isText(label) || !isText(url)) return null;
-  return {
-    label,
-    url,
-    ...(isText(unit) ? { unit } : {}),
-    ...(isNumber(ymin) ? { ymin } : {}),
-    ...(isNumber(ymax) ? { ymax } : {}),
-    ...(isNumber(lineWidth) ? { lineWidth } : {}),
-    ...(isText(lineColor) ? { lineColor } : {}),
-  };
+  return { label, url, ...(isText(unit) ? { unit: normaliseUnit(unit) } : {}) };
 };
 
 /** Checks one SBI file's contents. Returns null if it isn't usable. */

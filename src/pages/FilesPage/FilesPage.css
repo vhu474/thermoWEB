@@ -6,7 +6,7 @@
   padding: 0 calc(40 * var(--u));
 }
 
-/* The 700 x 850 panel where the selected field's chart goes. */
+/* The 700 x 850 main panel. Messages sit in the middle. */
 .filesMain {
   position: relative;
   display: flex;
@@ -14,4 +14,234 @@
   justify-content: center;
   background-color: #000000;
   border-bottom-right-radius: calc(10 * var(--u));
+}
+
+/* ---------- The field's chart (FieldPlot.tsx) ----------
+   Placed as in Figma, measured from the panel's top-left corner. */
+
+.fieldPlot {
+  position: absolute;
+  inset: 0;
+}
+
+.plotTitle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(100 * var(--u));
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(36 * var(--u));
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* The chart covers the panel's width from y 70 to 440; PlotChart.tsx
+   places the grid inside it as in Figma. */
+.plotChartBox {
+  position: absolute;
+  top: calc(70 * var(--u));
+  left: 0;
+  width: calc(700 * var(--u));
+  height: calc(370 * var(--u));
+}
+
+.plotChart {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  /* Sideways drags move the chart; up and down still scroll the page. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.plotChart:active {
+  cursor: grabbing;
+}
+
+.plotChart:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
+
+.plotGridLine {
+  stroke: #666666;
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+
+/* Midnight, where the day starts and ends. */
+.plotDayEdge {
+  stroke: #aaaaaa;
+  stroke-dasharray: 4 4;
+}
+
+.plotLine {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* The values on the left and the times below: #AAA Roboto Light, with the
+   unit or AM/PM smaller. */
+.plotAxisLabel {
+  fill: #aaaaaa;
+  font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+  font-weight: 300;
+  text-anchor: middle;
+}
+
+.plotSmall {
+  font-size: 10px;
+}
+
+.plotMessage {
+  fill: #ffffff;
+  font-family: 'Raleway', sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+/* ---------- Plot Settings and Plot Chart ----------
+   Two 300-wide columns under the chart, at (50, 490) and (350, 490). */
+
+.plotSettings,
+.plotReadings {
+  position: absolute;
+  top: calc(490 * var(--u));
+  width: calc(300 * var(--u));
+  font-size: calc(21 * var(--u));
+  line-height: calc(30 * var(--u));
+}
+
+.plotSettings {
+  left: calc(50 * var(--u));
+}
+
+.plotReadings {
+  left: calc(350 * var(--u));
+}
+
+.plotHeading {
+  margin: calc(10 * var(--u)) 0;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+  text-align: center;
+}
+
+/* Right-aligned labels ending 136 in, values 20 after. */
+.plotRow {
+  display: grid;
+  grid-template-columns: calc(136 * var(--u)) 1fr;
+  column-gap: calc(20 * var(--u));
+  align-items: center;
+}
+
+.plotLabel {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.plotDate,
+.plotInput {
+  font-family: 'Roboto', sans-serif;
+  font-weight: 300;
+}
+
+/* Reads as plain text like the design; shows a box on hover and focus. */
+.plotInput {
+  width: calc(100% + 6 * var(--u));
+  height: calc(30 * var(--u));
+  box-sizing: border-box;
+  margin-left: calc(-6 * var(--u));
+  padding: 0 calc(6 * var(--u));
+  border: none;
+  border-radius: calc(5 * var(--u));
+  outline: none;
+  background-color: transparent;
+  color: #ffffff;
+  font-size: inherit;
+  line-height: inherit;
+  transition: background-color 0.15s ease;
+}
+
+.plotInput:hover,
+.plotInput:focus,
+.plotDate:hover {
+  background-color: #111111;
+}
+
+.plotInput:focus-visible,
+.plotDate:focus-within {
+  outline: 2px solid #ffffff;
+}
+
+/* The date text, with the browser's date input invisibly on top of it. */
+.plotDate {
+  position: relative;
+  margin-left: calc(-6 * var(--u));
+  padding: 0 calc(6 * var(--u));
+  border-radius: calc(5 * var(--u));
+  cursor: pointer;
+}
+
+.plotDateInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.plotNote {
+  margin: 0;
+  font-size: calc(16 * var(--u));
+  font-weight: 500;
+  text-align: center;
+}
+
+.plotError {
+  color: #ff8a80;
+  line-height: 1.3;
+}
+
+/* Time (right-aligned, ending 111 in) and value (ending 244 in), newest
+   first; scrolls after 6 rows. */
+.plotReadingList {
+  max-height: calc(180 * var(--u));
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-family: 'Roboto', sans-serif;
+  font-weight: 300;
+  scrollbar-width: thin;
+  scrollbar-color: #333333 transparent;
+}
+
+.plotReading {
+  display: grid;
+  grid-template-columns: calc(111 * var(--u)) calc(133 * var(--u));
+  text-align: right;
+  white-space: nowrap;
+}
+
+.plotReading small {
+  /* On the number's baseline, 1 after it. */
+  margin-left: calc(1 * var(--u));
+  font-size: calc(14 * var(--u));
+  vertical-align: baseline;
 }

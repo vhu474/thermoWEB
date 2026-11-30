@@ -46,13 +46,18 @@
   font-weight: 600;
 }
 
-/* Role over first name, e.g. "CLIENT" / "VISHNU". */
+/* "Welcome, Client" (or Administrator) over the name as Google has it,
+   e.g. "Vishnu Hu". A very long name is cut short with "…" rather than
+   pushing SIGN OUT off the header. */
 .userName {
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
   font-size: calc(25 * var(--u));
-  font-weight: 600;
+  font-weight: 500;
   line-height: normal;
-  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Colours and hover come from the shared .button class. */

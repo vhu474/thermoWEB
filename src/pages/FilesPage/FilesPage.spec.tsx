@@ -1,15 +1,21 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import type { Auth } from 'firebase/auth';
 import type { FirebaseStorage } from 'firebase/storage';
 import type { Booth } from '../../storage/booths';
 import FilesPage from './FilesPage';
-import { firstName, sharpPhotoURL } from '../../components/PageTile/PageHeader';
+import { displayName, sharpPhotoURL } from '../../components/PageTile/PageHeader';
 
 const mocks = vi.hoisted(() => ({
   loadBooths: vi.fn(),
   useAuthState: vi.fn(),
   signOut: vi.fn(),
+  loadReadings: vi.fn(),
+}));
+
+vi.mock('../../iotguru/measurements', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../iotguru/measurements')>()),
+  loadReadings: mocks.loadReadings,
 }));
 
 vi.mock('../../storage/booths', async (importOriginal) => ({
@@ -40,10 +46,16 @@ const booths: Booth[] = [
   { id: 'b2.json', name: 'Spray Booth 2', key: 'k2', fields: [field('Fan')] },
 ];
 
-const renderPage = () =>
+/** Shows the page's current URL query, for checking what's saved in it. */
+const Search = () => <output data-testid="search">{useLocation().search}</output>;
+const search = () =>
+  new URLSearchParams(screen.getByTestId('search').textContent ?? '');
+
+const renderPage = (query = '') =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[`/FilesPage${query}`]}>
       <FilesPage auth={auth} storage={storage} />
+      <Search />
     </MemoryRouter>
   );
 
@@ -63,6 +75,7 @@ beforeEach(() => {
   mocks.useAuthState.mockReturnValue([
     { uid: 'ana', email: 'Ana@Example.com', displayName: 'Ana Smith' },
   ]);
+  mocks.loadReadings.mockResolvedValue([]);
 });
 
 it('shows the client and their booths, with the first booth and field open', async () => {
@@ -71,7 +84,7 @@ it('shows the client and their booths, with the first booth and field open', asy
 
   expect(await screen.findByRole('button', { name: 'Spray Booth 2' })).toBeTruthy();
   expect(mocks.loadBooths).toHaveBeenCalledWith(storage, 'Ana@Example.com');
-  expect(screen.getByText(/Client/).textContent).toBe('ClientAna');
+  expect(screen.getByText(/Welcome/).textContent).toBe('Welcome, ClientAna Smith');
   expect(pressed('Spray booths')).toEqual(['Spray Booth 1']);
   expect(tabs('Fields').map((tab) => tab.textContent)).toEqual([
     'Temperature',
@@ -93,6 +106,57 @@ it('switches field, and switching booth opens its first field', async () => {
   expect(pressed('Fields')).toEqual(['Fan']);
 });
 
+it('opens the booth and field named in the URL, and keeps clicks in it', async () => {
+  mocks.loadBooths.mockResolvedValue(booths);
+  renderPage('?booth=b1.json&field=Gas');
+
+  expect(
+    await screen.findByRole('heading', { name: 'Gas of Spray Booth 1' })
+  ).toBeTruthy();
+  expect(pressed('Fields')).toEqual(['Gas']);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Spray Booth 2' }));
+  expect(search().get('booth')).toBe('b2.json');
+  expect(search().has('field')).toBe(false);
+  expect(screen.getByRole('heading', { name: 'Fan of Spray Booth 2' })).toBeTruthy();
+});
+
+it('fetches the open field’s readings', async () => {
+  mocks.loadBooths.mockResolvedValue(booths);
+  renderPage();
+
+  await screen.findByRole('heading', { name: 'Temperature of Spray Booth 1' });
+  expect(mocks.loadReadings).toHaveBeenCalledWith(
+    'https://x/Temperature',
+    expect.objectContaining({ start: expect.any(Number) }),
+    expect.any(AbortSignal)
+  );
+});
+
+it('reads the plot settings from the URL and saves changes to it', async () => {
+  mocks.loadBooths.mockResolvedValue(booths);
+  renderPage('?temperature.ymax=120&temperature.width=3');
+
+  const width = (await screen.findByLabelText('Line Width:')) as HTMLInputElement;
+  expect(width.value).toBe('3 Pixels');
+  expect((screen.getByLabelText('Y Scale Max:') as HTMLInputElement).value).toBe(
+    '120'
+  );
+
+  const color = screen.getByLabelText('Line Color:');
+  fireEvent.change(color, { target: { value: '#112233' } });
+  fireEvent.blur(color);
+  expect(search().get('temperature.color')).toBe('112233');
+  expect(search().get('temperature.ymax')).toBe('120');
+
+  // A wrong value is explained, not saved.
+  const ymin = screen.getByLabelText('Y Scale Min:');
+  fireEvent.change(ymin, { target: { value: '500' } });
+  fireEvent.blur(ymin);
+  expect(screen.getByRole('alert').textContent).toMatch(/less than/);
+  expect(search().has('temperature.ymin')).toBe(false);
+});
+
 it('labels staff accounts as admin', async () => {
   mocks.useAuthState.mockReturnValue([
     { uid: 'v', email: 'vishnu@thermoflo.co.nz', displayName: null },
@@ -100,7 +164,9 @@ it('labels staff accounts as admin', async () => {
   mocks.loadBooths.mockResolvedValue([]);
   renderPage();
 
-  expect((await screen.findByText(/Admin/)).textContent).toBe('Adminvishnu');
+  expect((await screen.findByText(/Welcome/)).textContent).toBe(
+    'Welcome, Administratorvishnu'
+  );
 });
 
 it('says so when no booths are assigned', async () => {
@@ -138,13 +204,14 @@ it('waits for the sign-in to load before loading booths', () => {
   expect(mocks.loadBooths).not.toHaveBeenCalled();
 });
 
-describe('firstName', () => {
+describe('displayName', () => {
   it.each([
-    [{ displayName: 'Jane Smith', email: 'j@x.com' }, 'Jane'],
+    [{ displayName: 'Jane Smith', email: 'j@x.com' }, 'Jane Smith'],
+    [{ displayName: ' jane van der Berg ', email: 'j@x.com' }, 'jane van der Berg'],
     [{ displayName: null, email: 'jane.smith@x.com' }, 'jane.smith'],
     [{ displayName: '  ', email: 'jane@x.com' }, 'jane'],
   ])('%o → %s', (user, name) => {
-    expect(firstName(user)).toBe(name);
+    expect(displayName(user)).toBe(name);
   });
 });
 

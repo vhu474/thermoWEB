@@ -40,7 +40,7 @@ const booth = (): Booth => ({
   name: 'Spray Booth 1',
   key: 'smnzBJ8wMdi2XFPcMIVLeg',
   fields: [
-    { label: 'Temperature', url, unit: '°C', ymin: 0, ymax: 80, lineWidth: 2, lineColor: '#EE2D30' },
+    { label: 'Temperature', url, unit: '°C' },
   ],
 });
 
@@ -78,7 +78,9 @@ it('shows users, the first user’s devices, the key and the field settings', as
   renderPage();
 
   expect(await screen.findByDisplayValue('smnzBJ8wMdi2XFPcMIVLeg')).toBeTruthy();
-  expect(screen.getByText(/Admin/).textContent).toBe('AdminVishnu');
+  expect(screen.getByText(/Welcome/).textContent).toBe(
+    'Welcome, AdministratorVishnu Hu'
+  );
   expect(tabs('Users')).toEqual(['ana@example.com', 'bob@example.com', 'ADD USER']);
   expect(tabs('Devices')).toEqual(['Spray Booth 1', 'ADD DEVICE']);
   expect(tabs('Fields')).toEqual(['Temperature', 'ADD FIELD']);
@@ -88,22 +90,23 @@ it('shows users, the first user’s devices, the key and the field settings', as
   expect(input('Device Name:').value).toBe('Spray Booth 1');
   expect(editor.getByRole('button', { name: 'Delete device' })).toBeTruthy();
   expect(input('Field URI:').value).toBe(url);
-  expect(input('Field Ymax:').value).toBe('80');
-  expect(input('Field Line Width:').value).toBe('2px');
+  expect(input('Field Units:').value).toBe('°C');
+  // Chart settings are set by customers in the client page's URL.
+  expect(screen.queryByLabelText(/Ymax|Line Width|Line Color/)).toBeNull();
 });
 
 it('saves an edited field on leaving the box, with no Save button', async () => {
   renderPage();
 
-  const ymax = await screen.findByLabelText('Field Ymax:');
+  const unit = await screen.findByLabelText('Field Units:');
   expect(screen.queryByRole('button', { name: 'Save field' })).toBeNull();
-  fireEvent.change(ymax, { target: { value: '120' } });
-  fireEvent.blur(ymax);
+  fireEvent.change(unit, { target: { value: '°F' } });
+  fireEvent.blur(unit);
 
   expect(await screen.findByText('Field saved.')).toBeTruthy();
   expect(mocks.saveBooth).toHaveBeenCalledWith(storage, 'ana@example.com', {
     ...booth(),
-    fields: [{ ...booth().fields[0], ymax: 120 }],
+    fields: [{ ...booth().fields[0], unit: '°F' }],
   });
 });
 
@@ -151,15 +154,15 @@ it('keeps an edit to one box when another box finishes saving', async () => {
   );
   renderPage();
 
-  const ymin = await screen.findByLabelText('Field Ymin:');
-  fireEvent.change(ymin, { target: { value: '5' } });
-  fireEvent.blur(ymin);
-  fireEvent.change(input('Field Ymax:'), { target: { value: '90' } });
+  const unit = await screen.findByLabelText('Field Units:');
+  fireEvent.change(unit, { target: { value: '°F' } });
+  fireEvent.blur(unit);
+  fireEvent.change(input('Field Name:'), { target: { value: 'Cabin' } });
   await waitFor(() => expect(mocks.saveBooth).toHaveBeenCalled());
   finish();
 
   expect(await screen.findByText('Field saved.')).toBeTruthy();
-  expect(input('Field Ymax:').value).toBe('90');
+  expect(input('Field Name:').value).toBe('Cabin');
 });
 
 it('adds a field', async () => {

@@ -12,7 +12,12 @@ Customers sign in, choose one of their spray booths, choose a field
 - Each spray booth has one IoT GURU key and one or more fields.
 - Each field has its IoT GURU URL, e.g.
   https://iotguru.cloud/field/pChrcEl7tBGUUJ2w6joR8Q/temperature
-  plus chart settings: units, Y min, Y max, line width (px), line colour.
+  plus a name and units.
+- Chart settings (Y scale min/max, Y grid lines, line width, line colour,
+  plot date) are NOT stored. Customers set them on the client page and they
+  are kept in the page's URL, so a bookmarked link opens the same chart.
+- Reading values needs no key: only the field URL, and the field must be
+  public (not private) in IoT GURU.
 - One booth = one JSON file ("SBI" = Spray Booth Information).
 - The admin page calls a booth a "device".
 
@@ -22,12 +27,11 @@ Customers sign in, choose one of their spray booths, choose a field
     "key": "<IoT GURU key for this booth>",
     "fields": [
       { "label": "Temperature", "unit": "°C",
-        "url": "https://iotguru.cloud/field/pChrcEl7tBGUUJ2w6joR8Q/temperature",
-        "ymin": 0, "ymax": 80, "lineWidth": 2, "lineColor": "#EE2D30" }
+        "url": "https://iotguru.cloud/field/pChrcEl7tBGUUJ2w6joR8Q/temperature" }
     ]
   }
   Required: name, key, fields, and each field's label and url.
-  Optional: unit, ymin, ymax, lineWidth, lineColor.
+  Optional: unit.
 
 
 3. STORAGE LAYOUT (Firebase Storage)
@@ -53,10 +57,14 @@ Customers sign in, choose one of their spray booths, choose a field
 
 5. DATA FETCHING
 - After sign-in, the browser lists and downloads the user's SBI files.
-- The browser fetches raw values directly from IoT GURU using the booth's
-  key and the node id + field name taken from the field URL.
+- The browser fetches raw values directly from IoT GURU
+  (https://iotguru.cloud/apidocs/measurement):
+  GET https://api.iotguru.cloud/measurement/loadByEpoch/{epoch}/{node}/{field}
+  returns one UTC day's [timestamp ms, value] pairs ({epoch} = days since
+  1 Jan 1970 UTC; {node} and {field} come from the field URL). A local day
+  spans up to two UTC days, so both are fetched and trimmed to the day.
 - Raw values only (not IoT GURU's averaged chart data).
-- "Live" = refresh on a timer (e.g. every 30-60 s).
+- "Live" = today's readings are refreshed every 60 s.
 
 
 6. USER INTERFACE
@@ -67,7 +75,16 @@ After sign-in, staff go to the admin page and customers to the client page.
 Client page (/FilesPage):
 - Booth selector: lists the user's allocated booths.
 - Field tabs: one tab per field of the selected booth.
-- Chart: one live graph per field tab.
+- Chart: one live graph per field tab, for one day (the plot date, today
+  by default) in the browser's time zone; readings from other days are
+  dropped. 100 px per hour, so the 600 px chart shows 6 hours; drag
+  (mouse or touch), scroll sideways or use the arrow keys to move along
+  the day. Horizontal lines evenly spaced from Y min to Y max (default
+  5 lines from 0 to 100: 0, 25, 50, 75, 100).
+- Plot Settings: plot date, line width, line colour, Y scale min/max,
+  Y grid lines, all saved in the URL (?booth=&field=&date=&{field}.ymin=
+  &{field}.ymax=&{field}.grid=&{field}.width=&{field}.color=).
+- Plot Chart: the readings in view, newest first.
 
 Admin page (/AdminPage, staff only):
 - Users column: every /users/{email}/ folder, plus ADD USER (asks for an
@@ -77,13 +94,13 @@ Admin page (/AdminPage, staff only):
   the key, then creates the SBI file).
 - The device's name and key (editable) and Delete Device (asks to confirm).
 - Field tabs, plus ADD FIELD, and an editor for the selected field's URI,
-  name, units, Y min/max, line width and colour, plus Delete Field (asks to
-  confirm). Every edit saves when you leave the box or press Enter; Escape
+  name and units, plus Delete Field (asks to confirm). Every edit saves when you leave the box or press Enter; Escape
   undoes it. Invalid values are explained, not saved.
 
 
 7. OPEN ITEMS / CONSTRAINTS
-- The raw-values endpoint is untested until a real key is provided.
+- The raw-values endpoint was checked against the test node
+  (pChrcEl7tBGUUJ2w6joR8Q) on 30 Nov 2026.
 - The IoT GURU Free plan keeps only 30 days of data.
 - If a booth's key changes, every user's copy of that SBI file must be updated.
 - Shared booths: the admin page edits one user's copy at a time, so a
