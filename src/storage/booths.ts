@@ -6,15 +6,14 @@
 // Example SBI file:
 // {
 //   "name": "Spray Booth 1",
-//   "key": "<IoT GURU key for this booth>",
 //   "fields": [
 //     { "label": "Temperature", "unit": "°C",
 //       "url": "https://iotguru.cloud/field/pChrcEl7tBGUUJ2w6joR8Q/temperature" }
 //   ]
 // }
 //
-// "key" is the IoT GURU device key. Reading a field's values needs no key
-// (src/iotguru/measurements.ts), only that the field is public. Chart settings (Y scale, line width and
+// Reading a field's values needs only its URL, and the field must be public
+// (src/iotguru/measurements.ts). Chart settings (Y scale, line width and
 // colour) aren't stored: customers set them in the page's URL
 // (src/pages/FilesPage/plotSettings.ts). Older files may still have them;
 // they're ignored, and dropped the next time staff save the booth.
@@ -41,7 +40,6 @@ export type Booth = {
   /** The file name, e.g. 'booth-1.json'. Unique within the user's folder. */
   id: string;
   name: string;
-  key: string;
   fields: BoothField[];
 };
 
@@ -78,15 +76,15 @@ const parseField = (field: unknown): BoothField | null => {
 /** Checks one SBI file's contents. Returns null if it isn't usable. */
 export const parseBooth = (id: string, data: unknown): Booth | null => {
   if (typeof data !== 'object' || data === null) return null;
-  const { name, key, fields } = data as Record<string, unknown>;
-  if (!isText(name) || !isText(key) || !Array.isArray(fields)) return null;
+  const { name, fields } = data as Record<string, unknown>;
+  if (!isText(name) || !Array.isArray(fields)) return null;
 
   const parsedFields = fields.flatMap((field) => {
     const parsed = parseField(field);
     return parsed ? [parsed] : [];
   });
 
-  return { id, name, key, fields: parsedFields };
+  return { id, name, fields: parsedFields };
 };
 
 const byName = (a: Booth, b: Booth) =>

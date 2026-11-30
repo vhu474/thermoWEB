@@ -27,7 +27,7 @@ const at = (h: number, m = 0, day = 30) =>
   new Date(2026, 10, day, h, m).getTime();
 const now = () => at(13);
 const field = { label: 'Temperature', url: 'https://x', unit: '°C' };
-const booth: Booth = { id: 'b1.json', name: 'Spray Booth 1', key: 'k', fields: [field] };
+const booth: Booth = { id: 'b1.json', name: 'Spray Booth 1', fields: [field] };
 
 const renderPlot = (query = '', onParamsChange = vi.fn()) =>
   render(

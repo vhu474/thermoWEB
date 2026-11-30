@@ -9,14 +9,14 @@ Customers sign in, choose one of their spray booths, choose a field
 
 2. DATA MODEL
 - A user can have many spray booths; a spray booth can belong to many users.
-- Each spray booth has one IoT GURU key and one or more fields.
+- Each spray booth has a name and one or more fields.
 - Each field has its IoT GURU URL, e.g.
   https://iotguru.cloud/field/pChrcEl7tBGUUJ2w6joR8Q/temperature
   plus a name and units.
 - Chart settings (Y scale min/max, Y grid lines, line width, line colour,
   plot date) are NOT stored. Customers set them on the client page and they
   are kept in the page's URL, so a bookmarked link opens the same chart.
-- Reading values needs no key: only the field URL, and the field must be
+- Reading values needs only the field URL, and the field must be
   public (not private) in IoT GURU.
 - One booth = one JSON file ("SBI" = Spray Booth Information).
 - The admin page calls a booth a "device".
@@ -24,13 +24,12 @@ Customers sign in, choose one of their spray booths, choose a field
   Example SBI file:
   {
     "name": "Spray Booth 1",
-    "key": "<IoT GURU key for this booth>",
     "fields": [
       { "label": "Temperature", "unit": "°C",
         "url": "https://iotguru.cloud/field/pChrcEl7tBGUUJ2w6joR8Q/temperature" }
     ]
   }
-  Required: name, key, fields, and each field's label and url.
+  Required: name, fields, and each field's label and url.
   Optional: unit.
 
 
@@ -51,8 +50,6 @@ Customers sign in, choose one of their spray booths, choose a field
 - @thermoflo.co.nz staff: may read and write everything, including adding
   and editing SBI files for any user.
 - Everyone: verified email required.
-- Accepted risk: a customer can see their own booths' keys, which also allow
-  writing to IoT GURU. Acceptable because customers are whitelisted.
 
 
 5. DATA FETCHING
@@ -90,18 +87,18 @@ Admin page (/AdminPage, staff only):
 - Users column: every /users/{email}/ folder, plus ADD USER (asks for an
   email; the folder is created when their first device is added).
 - Devices column: the user's booths, plus ADD DEVICE (a pop-up asks for
-  a name and the device key, with a link to iotguru.cloud/devices to find
-  the key, then creates the SBI file).
-- The device's name and key (editable) and Delete Device (asks to confirm).
-- Field tabs, plus ADD FIELD, and an editor for the selected field's URI,
-  name and units, plus Delete Field (asks to confirm). Every edit saves when you leave the box or press Enter; Escape
-  undoes it. Invalid values are explained, not saved.
+  a name, then creates the SBI file).
+- The device's name (editable) and Delete Device (asks to confirm).
+- Field tabs, plus ADD FIELD (a pop-up asks for the field's URI, name and
+  units, then adds it and opens its tab), and an editor for the selected
+  field's URI, name and units, plus Delete Field (asks to confirm). Every
+  edit saves when you leave the box or press Enter; Escape undoes it.
+  Invalid values are explained, not saved.
 
 
 7. OPEN ITEMS / CONSTRAINTS
 - The raw-values endpoint was checked against the test node
   (pChrcEl7tBGUUJ2w6joR8Q) on 30 Nov 2026.
 - The IoT GURU Free plan keeps only 30 days of data.
-- If a booth's key changes, every user's copy of that SBI file must be updated.
 - Shared booths: the admin page edits one user's copy at a time, so a
   change must be repeated for each user who has that booth.

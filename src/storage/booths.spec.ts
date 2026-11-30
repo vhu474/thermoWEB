@@ -27,7 +27,6 @@ const bytes = (value: unknown) =>
 
 const booth = (name: string) => ({
   name,
-  key: 'secret',
   fields: [
     {
       label: 'Temperature',
@@ -96,13 +95,13 @@ describe('loadBooths', () => {
 });
 
 describe('parseBooth', () => {
-  it('needs a name, key and fields list', () => {
-    expect(parseBooth('a.json', { name: 'A', fields: [] })).toBeNull();
+  it('needs a name and fields list', () => {
+    expect(parseBooth('a.json', { fields: [] })).toBeNull();
+    expect(parseBooth('a.json', { name: 'A' })).toBeNull();
     expect(parseBooth('a.json', null)).toBeNull();
-    expect(parseBooth('a.json', { name: 'A', key: 'k', fields: [] })).toEqual({
+    expect(parseBooth('a.json', { name: 'A', fields: [] })).toEqual({
       id: 'a.json',
       name: 'A',
-      key: 'k',
       fields: [],
     });
   });
@@ -110,7 +109,6 @@ describe('parseBooth', () => {
   it('drops fields without a label or URL, and keeps the unit optional', () => {
     const parsed = parseBooth('a.json', {
       name: 'A',
-      key: 'k',
       fields: [{ label: 'Gas', url: 'https://x' }, { label: 'No URL' }, 5],
     });
 
@@ -134,7 +132,6 @@ describe('old chart settings', () => {
   it('ignores chart settings left in older files', () => {
     const parsed = parseBooth('a.json', {
       name: 'A',
-      key: 'k',
       fields: [
         {
           label: 'T',
@@ -205,7 +202,6 @@ describe('normaliseUnit', () => {
     expect(
       parseBooth('a.json', {
         name: 'A',
-        key: 'k',
         fields: [{ label: 'T', url: 'https://x', unit: 'C' }],
       })?.fields[0].unit
     ).toBe('°C');

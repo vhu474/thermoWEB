@@ -5,11 +5,11 @@
 // returns every raw value of one UTC day as [timestamp (ms), value] pairs,
 // newest first. {epoch} is the number of days since 1 January 1970 (UTC);
 // {node} and {field} come from the field URL
-// https://iotguru.cloud/field/{node}/{field}. No key is needed, as long as the
-// field is public in IoT GURU (its "publicity" isn't private).
+// https://iotguru.cloud/field/{node}/{field}. Nothing else is needed, as long
+// as the field is public in IoT GURU (its "publicity" isn't private).
 //
-// (loadLastFloatValues needs the node key and returns at most 25 values from
-// the last hour; loadByNodeId only returns averages. Neither suits a chart of
+// (loadLastFloatValues returns at most 25 values from the last hour;
+// loadByNodeId only returns averages. Neither suits a chart of
 // a whole day of raw values.)
 
 export type Reading = {

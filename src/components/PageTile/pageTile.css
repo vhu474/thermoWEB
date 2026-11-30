@@ -221,18 +221,6 @@
   outline: 2px solid #ffffff;
 }
 
-/* A small line of help, e.g. where to find a device key. */
-.tileDialogNote {
-  font-size: calc(16 * var(--u));
-  font-weight: 500;
-  opacity: 0.8;
-}
-
-.tileDialogNote a {
-  color: inherit;
-  text-decoration: underline;
-}
-
 .tileDialogError {
   font-size: calc(16 * var(--u));
   font-weight: 500;

@@ -3,7 +3,7 @@
 
    The 700 x 850 main panel, from Figma: the field tabs (150 wide, on the
    see-through panel) beside a black 550-wide editor holding
-   - the device's name and key, with Delete Device beside them,
+   - the device's name, with Delete Device beside it,
    - the selected field's settings (each saved as you leave its box),
    - Delete Field along the bottom. */
 
@@ -43,7 +43,7 @@
   font-size: calc(18 * var(--u));
 }
 
-/* ---------- Device name and key ---------- */
+/* ---------- Device name ---------- */
 
 .deviceInfo {
   display: flex;
@@ -51,7 +51,7 @@
   padding: calc(14 * var(--u)) calc(16 * var(--u)) 0 calc(15 * var(--u));
 }
 
-/* Labels left-aligned in a 116 column, bold editable values beside them. */
+/* The label left-aligned in a 116 column, the bold editable name beside it. */
 .deviceDetails {
   flex: 1;
   min-width: 0;
@@ -100,7 +100,7 @@
   text-align: center;
 }
 
-/* Delete Device is 130 x 70, level with the two 35-high lines beside it. */
+/* Delete Device is 130 x 70, centred on the name beside it. */
 .deleteDeviceButton {
   width: calc(130 * var(--u));
   height: calc(70 * var(--u));

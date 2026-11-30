@@ -9,15 +9,12 @@ export type FieldDraft = {
   unit: string;
 };
 
-/** The form for an existing field, or a new one's starting values. */
-export const toDraft = (field?: BoothField, newIndex = 1): FieldDraft =>
-  field
-    ? {
-        url: field.url,
-        label: field.label,
-        unit: field.unit ?? '',
-      }
-    : { url: '', label: `Field ${newIndex}`, unit: '' };
+/** The form for an existing field, or an empty one for a new field. */
+export const toDraft = (field?: BoothField): FieldDraft => ({
+  url: field?.url ?? '',
+  label: field?.label ?? '',
+  unit: field?.unit ?? '',
+});
 
 const FIELD_URL = /^https:\/\/iotguru\.cloud\/field\/[^/\s]+\/[^/\s]+\/?$/;
 

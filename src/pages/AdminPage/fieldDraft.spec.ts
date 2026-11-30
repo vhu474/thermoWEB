@@ -18,12 +18,8 @@ describe('toDraft', () => {
     });
   });
 
-  it('starts a new field with a numbered name', () => {
-    expect(toDraft(undefined, 3)).toEqual({
-      url: '',
-      label: 'Field 3',
-      unit: '',
-    });
+  it('starts a new field empty', () => {
+    expect(toDraft()).toEqual({ url: '', label: '', unit: '' });
   });
 });
 

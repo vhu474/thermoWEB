@@ -40,10 +40,9 @@ const booths: Booth[] = [
   {
     id: 'b1.json',
     name: 'Spray Booth 1',
-    key: 'k1',
     fields: [field('Temperature'), field('Gas')],
   },
-  { id: 'b2.json', name: 'Spray Booth 2', key: 'k2', fields: [field('Fan')] },
+  { id: 'b2.json', name: 'Spray Booth 2', fields: [field('Fan')] },
 ];
 
 /** Shows the page's current URL query, for checking what's saved in it. */
