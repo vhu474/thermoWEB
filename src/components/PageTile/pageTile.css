@@ -1,0 +1,257 @@
+/* The 1000 x 1000 tile shared by the signed-in pages (client and admin),
+   from the Figma page "ThermoFLO IoT"; 1000px is the standard page width.
+
+   Every size is a multiple of --u, one Figma pixel scaled to the screen, the
+   same way as the login page: the tile is as big as fits in the window, up to
+   about 92% of the width and the design's 1080-high frame.
+
+   Layout: a 150-high header across the top, then three columns:
+   150 | 150 | main panel (700). */
+
+.pageTile {
+  --u: min(100vw / 1087, 100vh / 1080);
+  width: calc(1000 * var(--u));
+  height: calc(1000 * var(--u));
+  display: grid;
+  grid-template-columns: calc(150 * var(--u)) calc(150 * var(--u)) 1fr;
+  grid-template-rows: calc(150 * var(--u)) 1fr;
+  font-family: 'Raleway', sans-serif;
+  color: #ffffff;
+}
+
+/* ---------- Header ---------- */
+
+.pageHeader {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: calc(30 * var(--u));
+  padding: 0 calc(40 * var(--u)) 0 calc(30 * var(--u));
+  background-color: rgba(17, 17, 17, 0.6);
+  border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0;
+}
+
+/* The photo, or the initial for email sign-ins, on a #111 circle. */
+.userIcon {
+  flex: none;
+  width: calc(96 * var(--u));
+  height: calc(96 * var(--u));
+  border-radius: 50%;
+  background-color: #111111;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(40 * var(--u));
+  font-weight: 600;
+}
+
+/* Role over first name, e.g. "CLIENT" / "VISHNU". */
+.userName {
+  margin: 0;
+  font-size: calc(25 * var(--u));
+  font-weight: 600;
+  line-height: normal;
+  text-transform: uppercase;
+}
+
+/* Colours and hover come from the shared .button class. */
+.signOutButton {
+  margin-left: auto;
+  width: calc(200 * var(--u));
+  height: calc(70 * var(--u));
+  border-radius: calc(10 * var(--u));
+  font-size: calc(25 * var(--u));
+}
+
+/* ---------- Tab columns ---------- */
+
+.tabColumn {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.tabColumn::-webkit-scrollbar {
+  display: none;
+}
+
+/* First column, with the tile's bottom-left corner. */
+.tabColumnFirst {
+  background-color: rgba(17, 17, 17, 0.6);
+  border-bottom-left-radius: calc(10 * var(--u));
+}
+
+.tabColumnSecond {
+  background-color: rgba(17, 17, 17, 0.8);
+}
+
+/* 150 x 100 tabs: black when selected, transparent otherwise. */
+.tabButton {
+  flex: none;
+  height: calc(100 * var(--u));
+  padding: 0 calc(15 * var(--u));
+  border: none;
+  background-color: transparent;
+  color: #ffffff;
+  font-family: 'Raleway', sans-serif;
+  font-size: calc(18 * var(--u));
+  font-weight: 400;
+  line-height: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.tabButton:hover {
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.tabButton[aria-pressed='true'] {
+  background-color: #000000;
+}
+
+.tabButton:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
+
+/* ---------- Messages ---------- */
+
+.tileMessage {
+  margin: 0;
+  padding: 0 calc(40 * var(--u));
+  font-size: calc(18 * var(--u));
+  font-weight: 500;
+  text-align: center;
+}
+
+/* "Try again" after a failed load. */
+.linkButton {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Read out by screen readers, not shown. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Pop-ups ---------- */
+
+.tileDialogBackdrop {
+  --u: min(100vw / 1087, 100vh / 1080);
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.tileDialog {
+  width: calc(480 * var(--u));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(20 * var(--u));
+  padding: calc(40 * var(--u));
+  background-color: rgba(0, 0, 0, 0.9);
+  border-radius: calc(10 * var(--u));
+  font-family: 'Raleway', sans-serif;
+  color: #ffffff;
+}
+
+.tileDialog p {
+  margin: 0;
+}
+
+.tileDialogTitle {
+  font-size: calc(25 * var(--u));
+  font-weight: 600;
+}
+
+.tileDialogText {
+  font-size: calc(18 * var(--u));
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.tileDialogLabel {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+  font-size: calc(16 * var(--u));
+  font-weight: 500;
+}
+
+.tileDialogInput {
+  height: calc(50 * var(--u));
+  box-sizing: border-box;
+  padding: 0 calc(15 * var(--u));
+  border: none;
+  border-radius: calc(5 * var(--u));
+  outline: none;
+  background-color: #111111;
+  color: #ffffff;
+  font-family: 'Raleway', sans-serif;
+  font-size: calc(18 * var(--u));
+  font-weight: 500;
+}
+
+.tileDialogInput:focus-visible {
+  outline: 2px solid #ffffff;
+}
+
+/* A small line of help, e.g. where to find a device key. */
+.tileDialogNote {
+  font-size: calc(16 * var(--u));
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.tileDialogNote a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.tileDialogError {
+  font-size: calc(16 * var(--u));
+  font-weight: 500;
+  color: #ff8a80;
+}
+
+.tileDialogButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(15 * var(--u));
+}
+
+.tileDialogButton {
+  height: calc(50 * var(--u));
+  padding: 0 calc(25 * var(--u));
+  border-radius: calc(10 * var(--u));
+  font-size: calc(18 * var(--u));
+}
+
+/* For "Delete" in a confirmation pop-up. */
+.button.dangerButton {
+  background-color: #ee2d30;
+}
+
+.button.dangerButton:hover {
+  background-color: #d0282b;
+}

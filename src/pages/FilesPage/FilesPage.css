@@ -1,94 +1,17 @@
-.mainDiv {
-  width: 80vw;
-  height: 100vh;
-  box-sizing: border-box;
-  /* The page itself doesn't scroll (see body.css), so a long list scrolls
-     in here. */
-  overflow-y: auto;
-  justify-content: center; /* Centers horizontally */
-  align-items: start; /* Centers vertically */
-  flex-direction: column;
-  padding: 3vh;
+/* Client page. The tile, header, tab columns and messages are shared with
+   the admin page (src/components/PageTile/pageTile.css). */
+
+/* Booth names wrap onto two lines as in Figma ("Spray" / "Booth 1"). */
+.boothTab {
+  padding: 0 calc(40 * var(--u));
 }
 
-.container {
-  display: flex;
-  align-items: center;
-}
-
-.photo img,
-.photoDefault {
-  display: block; /* Prevents bottom margin space */
-  width: 4vh;
-  height: 4vh;
-  border-radius: 50%;
-  margin-left: 1vh;
-}
-
-/* Shown instead of a profile photo for email sign-ins, which have none. */
-.photoDefault {
+/* The 700 x 850 panel where the selected field's chart goes. */
+.filesMain {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #bdbdbd;
-  color: #ffffff;
-}
-
-.photoDefault svg {
-  font-size: 3vh;
-}
-
-.text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.grid {
-  justify-content: center; /* Centers horizontally */
-  height: 5.882vh;
-}
-/* The font and padding used to come from the old sign-in page's stylesheet,
-   which was loaded app-wide; they now live here. */
-.header1 {
-  font-family: 'Roboto Thin', 'Roboto', sans-serif;
-  font-weight: 100;
-  font-size: 1.5vh;
-  text-align: left;
-  padding: 1.5vw;
-}
-
-/* Long file names are cut off with "…" rather than wrapping the row. */
-.fileName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Folder rows: the whole row is a button that opens the folder. */
-.rowButton {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 1vh;
-  border: none;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-.rowButton:hover,
-.rowButton:focus-visible {
-  text-decoration: underline;
-}
-
-/* "Try again" after a failed load. */
-.linkButton {
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  color: #284169;
-  text-decoration: underline;
-  cursor: pointer;
+  background-color: #000000;
+  border-bottom-right-radius: calc(10 * var(--u));
 }

@@ -1,5 +1,5 @@
-/* Login page, from the Figma page "ThermoFLO IoT" (990 x 1000 tile on a
-   1920 x 1080 screen).
+/* Login page, from the Figma page "ThermoFLO IoT" (1000 x 1000 tile on a
+   1920 x 1080 screen; pages use a standard 1000px width).
 
    Every size is a multiple of --u, one Figma pixel scaled to the screen, so
    the layout keeps the design's proportions at any size:
@@ -16,14 +16,14 @@
 
 .loginTile,
 .loginDialogBackdrop {
-  /* Fit the 990-wide tile (plus side room: 990/1076 = 92% of the width) and
-     the design's 1080-high frame inside the window. */
-  --u: min(100vw / 1076, 100vh / 1080);
+  /* Fit the 1000-wide tile (plus side room: 1000/1087 = 92% of the width)
+     and the design's 1080-high frame inside the window. */
+  --u: min(100vw / 1087, 100vh / 1080);
 }
 
 /* Card 1: the whole tile. */
 .loginTile {
-  width: calc(990 * var(--u));
+  width: calc(1000 * var(--u));
   height: calc(1000 * var(--u));
   max-height: 100dvh;
   overflow-y: auto;
@@ -400,15 +400,15 @@
 /* ---------- Phones and other portrait screens ---------- */
 
 @media (orientation: portrait) {
-  /* The 495-wide column fills 495/540 = about 92% of the width, which keeps
+  /* The 500-wide column fills 500/545 = about 92% of the width, which keeps
      it above the 75% minimum with a little breathing room at the sides. */
   .loginTile,
   .loginDialogBackdrop {
-    --u: calc(100vw / 540);
+    --u: calc(100vw / 545);
   }
 
   .loginTile {
-    width: calc(495 * var(--u));
+    width: calc(500 * var(--u));
     height: auto;
   }
 

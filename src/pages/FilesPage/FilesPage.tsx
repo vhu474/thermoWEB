@@ -1,230 +1,149 @@
+// The client page: a 1000 x 1000 tile from the Figma page "ThermoFLO IoT".
+// - Header: the user's photo, their role and first name, and SIGN OUT.
+// - Column 1: the user's spray booths. Column 2: the selected booth's fields.
+// - Main panel: where the selected field's chart will go.
+// Booths come from the user's SBI files in /users/{email}/ (src/storage/booths.ts).
+
 import { ReactNode, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Auth, signOut, onAuthStateChanged } from 'firebase/auth';
+import { Auth, onAuthStateChanged, signOut } from 'firebase/auth';
 import { FirebaseStorage } from 'firebase/storage';
 import { useAuthState } from 'react-firebase-hooks/auth';
-import { Grid } from '@mui/material';
-import IconButton from '@mui/material/IconButton';
-import DownloadIcon from '@mui/icons-material/Download';
-import FolderIcon from '@mui/icons-material/Folder';
-import LogoutIcon from '@mui/icons-material/Logout';
-import PersonIcon from '@mui/icons-material/Person';
 import '../../styles/body.css';
+import '../../components/PageTile/pageTile.css';
 import './FilesPage.css';
-import {
-  FolderListing,
-  formatSize,
-  isAccessDenied,
-  listFolder,
-  parentFolder,
-} from '../../storage/files';
-
-// Google sign-ins have a profile photo; email sign-ins don't, so they get a
-// default icon of the same size.
-const UserPhoto = ({ photoURL }: { photoURL?: string | null }) =>
-  photoURL ? (
-    <img src={photoURL} referrerPolicy="no-referrer" alt="" />
-  ) : (
-    <div className="photoDefault" aria-hidden="true">
-      <PersonIcon />
-    </div>
-  );
-
-const alternatingColours = ['#e7e7e7', '#fbfcff'];
-
-const Row = ({ index, children }: { index: number; children: ReactNode }) => (
-  <Grid
-    container
-    className="grid"
-    alignContent="center"
-    sx={{ backgroundColor: alternatingColours[index % 2] }}
-  >
-    {children}
-  </Grid>
-);
-
-const formatDate = (date: Date) =>
-  date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+import PageHeader from '../../components/PageTile/PageHeader';
+import { isAccessDenied } from '../../storage/files';
+import { Booth, isStaffEmail, loadBooths } from '../../storage/booths';
 
 type Status =
   | { kind: 'loading' }
-  | { kind: 'ready'; listing: FolderListing }
+  | { kind: 'ready'; booths: Booth[] }
   | { kind: 'denied' }
   | { kind: 'error' };
 
 const FilesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   const navigate = useNavigate();
   const [user] = useAuthState(props.auth);
-  const [path, setPath] = useState('');
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [boothId, setBoothId] = useState<string | null>(null);
+  const [fieldIndex, setFieldIndex] = useState(0);
 
-  const handleSignOut = async () => {
-    await signOut(props.auth);
-  };
+  useEffect(
+    () =>
+      onAuthStateChanged(props.auth, (currentUser) => {
+        if (!currentUser) navigate('/');
+      }),
+    [props.auth, navigate]
+  );
 
+  // Load the booths once signed in, and again on retry.
+  const email = user?.email;
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(props.auth, (currentUser) => {
-      if (!currentUser) {
-        navigate('/');
-      }
-    });
-    return unsubscribe;
-  }, [props.auth, navigate]);
-
-  // Load the open folder once signed in, and again on retry.
-  const uid = user?.uid;
-  useEffect(() => {
-    if (!uid) return;
+    if (!email) return;
     let current = true;
     setStatus({ kind: 'loading' });
-    listFolder(props.storage, path)
-      .then((listing) => current && setStatus({ kind: 'ready', listing }))
+    loadBooths(props.storage, email)
+      .then((booths) => {
+        if (!current) return;
+        setStatus({ kind: 'ready', booths });
+        // Keep the open booth if it's still there, else open the first.
+        setBoothId((open) =>
+          booths.some((booth) => booth.id === open)
+            ? open
+            : booths[0]?.id ?? null
+        );
+      })
       .catch((error) => {
         if (!current) return;
         if (isAccessDenied(error)) {
           setStatus({ kind: 'denied' });
         } else {
-          console.error('Could not list files', error);
+          console.error('Could not load spray booths', error);
           setStatus({ kind: 'error' });
         }
       });
     return () => {
       current = false;
     };
-  }, [uid, props.storage, path, attempt]);
+  }, [email, props.storage, attempt]);
 
-  const message = (text: ReactNode) => (
-    <Row index={0}>
-      <Grid item xs={12}>
-        <div className="header1" role="status">
-          {text}
-        </div>
-      </Grid>
-    </Row>
-  );
+  const booths = status.kind === 'ready' ? status.booths : [];
+  const booth = booths.find((b) => b.id === boothId);
+  const field = booth?.fields[fieldIndex];
 
-  const renderListing = (listing: FolderListing) => {
-    const rows: ReactNode[] = [];
-
-    if (path) {
-      rows.push(
-        <Row index={rows.length} key="..">
-          <Grid item xs={12}>
-            <button
-              type="button"
-              className="header1 rowButton"
-              onClick={() => setPath(parentFolder(path))}
-            >
-              <FolderIcon fontSize="small" /> .. (up to{' '}
-              {parentFolder(path) || 'top level'})
-            </button>
-          </Grid>
-        </Row>
-      );
-    }
-
-    for (const folder of listing.folders) {
-      rows.push(
-        <Row index={rows.length} key={`folder:${folder.path}`}>
-          <Grid item xs={12}>
-            <button
-              type="button"
-              className="header1 rowButton"
-              onClick={() => setPath(folder.path)}
-            >
-              <FolderIcon fontSize="small" /> {folder.name}
-            </button>
-          </Grid>
-        </Row>
-      );
-    }
-
-    for (const file of listing.files) {
-      rows.push(
-        <Row index={rows.length} key={`file:${file.name}`}>
-          <Grid item xs={6}>
-            <div className="header1 fileName">{file.name}</div>
-          </Grid>
-          <Grid item xs={2}>
-            <div className="header1">{formatSize(file.size)}</div>
-          </Grid>
-          <Grid item xs={3}>
-            <div className="header1">{formatDate(file.updated)}</div>
-          </Grid>
-          <Grid item xs={1} container justifyContent="center">
-            <IconButton
-              aria-label={`Download ${file.name}`}
-              href={file.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <DownloadIcon />
-            </IconButton>
-          </Grid>
-        </Row>
-      );
-    }
-
-    return rows.length
-      ? rows
-      : message(path ? 'This folder is empty.' : 'There are no files yet.');
+  const openBooth = (id: string) => {
+    setBoothId(id);
+    setFieldIndex(0);
   };
 
-  return (
-    <div className="mainDiv">
-      <Grid
-        className="grid"
-        container
-        alignContent="center"
-        sx={{ backgroundColor: alternatingColours[1] }}
-      >
-        <Grid item xs={11} container alignContent="center">
-          <div className="container">
-            <div className="photo">
-              <UserPhoto photoURL={user?.photoURL} />
-            </div>
-            <div className="text">
-              <div className="header1">
-                {user?.displayName}
-                <br />
-                {user?.email}
-              </div>
-            </div>
-          </div>
-        </Grid>
-        <Grid
-          item
-          xs={1}
-          container
-          justifyContent="center"
-          alignContent="center"
-        >
-          <IconButton aria-label="Sign out" onClick={handleSignOut}>
-            <LogoutIcon fontSize="large" />
-          </IconButton>
-        </Grid>
-      </Grid>
+  const message = (text: ReactNode) => (
+    <p className="tileMessage" role="status">
+      {text}
+    </p>
+  );
 
-      {status.kind === 'loading' && message('Loading files…')}
-      {status.kind === 'denied' &&
-        message(
-          'Your account doesn’t have access to these files. Only @thermoflo.co.nz accounts can view them.'
-        )}
-      {status.kind === 'error' &&
-        message(
-          <>
-            Couldn’t load the files.{' '}
-            <button
-              type="button"
-              className="linkButton"
-              onClick={() => setAttempt((n) => n + 1)}
-            >
-              Try again
-            </button>
-          </>
-        )}
-      {status.kind === 'ready' && renderListing(status.listing)}
+  return (
+    <div className="pageTile">
+      <PageHeader
+        user={user}
+        roleLabel={isStaffEmail(user?.email) ? 'Admin' : 'Client'}
+        onSignOut={() => signOut(props.auth)}
+      />
+
+      <nav className="tabColumn tabColumnFirst" aria-label="Spray booths">
+        {booths.map((b) => (
+          <button
+            key={b.id}
+            type="button"
+            className="tabButton boothTab"
+            aria-pressed={b.id === boothId}
+            onClick={() => openBooth(b.id)}
+          >
+            {b.name}
+          </button>
+        ))}
+      </nav>
+
+      <nav className="tabColumn tabColumnSecond" aria-label="Fields">
+        {booth?.fields.map((f, index) => (
+          <button
+            key={`${index}:${f.label}`}
+            type="button"
+            className="tabButton"
+            aria-pressed={index === fieldIndex}
+            onClick={() => setFieldIndex(index)}
+          >
+            {f.label}
+          </button>
+        ))}
+      </nav>
+
+      <main className="filesMain">
+        {status.kind === 'loading' && message('Loading spray booths…')}
+        {status.kind === 'denied' &&
+          message('Your account doesn’t have access to its spray booths.')}
+        {status.kind === 'error' &&
+          message(
+            <>
+              Couldn’t load your spray booths.{' '}
+              <button
+                type="button"
+                className="linkButton"
+                onClick={() => setAttempt((n) => n + 1)}
+              >
+                Try again
+              </button>
+            </>
+          )}
+        {status.kind === 'ready' &&
+          !booths.length &&
+          message('No spray booths assigned yet.')}
+        {booth && !booth.fields.length && message('This booth has no fields yet.')}
+        {/* The chart for `field` goes here. */}
+        {field && <h1 className="visuallyHidden">{field.label}</h1>}
+      </main>
     </div>
   );
 };

@@ -14,6 +14,7 @@ import {
   sendSignInLink,
   signInWithGoogle,
 } from '../../auth/signIn';
+import { isStaffEmail } from '../../storage/booths';
 import logo from '../../assets/login/logo.svg';
 import mailIcon from '../../assets/login/mail.svg';
 import googleIcon from '../../assets/login/google.svg';
@@ -91,7 +92,8 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
           return;
         }
 
-        navigate('/FilesPage');
+        // Staff go to the admin page, customers to their booths.
+        navigate(isStaffEmail(user.email) ? '/AdminPage' : '/FilesPage');
       }),
     [auth, navigate]
   );

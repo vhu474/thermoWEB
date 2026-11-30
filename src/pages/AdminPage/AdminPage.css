@@ -1,0 +1,208 @@
+/* Admin page. The tile, header, tab columns, messages and pop-ups are shared
+   with the client page (src/components/PageTile/pageTile.css).
+
+   The 700 x 850 main panel, from Figma: the field tabs (150 wide, on the
+   see-through panel) beside a black 550-wide editor holding
+   - the device's name and key, with Delete Device beside them,
+   - the selected field's settings (each saved as you leave its box),
+   - Delete Field along the bottom. */
+
+/* In Figma the admin's photo circle is black rather than #111. */
+.adminTile .userIcon {
+  background-color: #000000;
+}
+
+.adminMain {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(17, 17, 17, 0.6);
+  border-bottom-right-radius: calc(10 * var(--u));
+}
+
+.adminPanel {
+  align-self: stretch;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: calc(150 * var(--u)) 1fr;
+}
+
+.fieldTabs {
+  min-height: 0;
+}
+
+.fieldEditor {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(50 * var(--u));
+  background-color: #000000;
+  border-bottom-right-radius: calc(10 * var(--u));
+  font-size: calc(18 * var(--u));
+}
+
+/* ---------- Device name and key ---------- */
+
+.deviceInfo {
+  display: flex;
+  align-items: center;
+  padding: calc(14 * var(--u)) calc(16 * var(--u)) 0 calc(15 * var(--u));
+}
+
+/* Labels left-aligned in a 116 column, bold editable values beside them. */
+.deviceDetails {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: calc(116 * var(--u)) 1fr;
+  column-gap: calc(10 * var(--u));
+  align-items: center;
+  line-height: calc(35 * var(--u));
+}
+
+.deviceDetails label {
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Same see-through-until-hovered box as the field settings, but bold.
+   The negative margin keeps the text where the design puts it. */
+.fieldInput.deviceInput {
+  margin-left: calc(-6 * var(--u));
+  width: calc(100% + 6 * var(--u));
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+.fieldInput:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+/* ---------- Buttons ---------- */
+
+/* 160 x 60 icon + two-line label buttons. Colours come from .button plus
+   .dangerButton. */
+.actionButton {
+  flex: none;
+  width: calc(160 * var(--u));
+  height: calc(60 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  border-radius: calc(10 * var(--u));
+  font-size: calc(18 * var(--u));
+  font-weight: 600;
+  line-height: normal;
+  text-align: center;
+}
+
+/* Delete Device is 130 x 70, level with the two 35-high lines beside it. */
+.deleteDeviceButton {
+  width: calc(130 * var(--u));
+  height: calc(70 * var(--u));
+  margin-left: calc(20 * var(--u));
+}
+
+.deleteIcon {
+  width: calc(27 * var(--u));
+  height: calc(30 * var(--u));
+}
+
+/* ---------- Field settings ---------- */
+
+/* Labels right-aligned in a 140 column 60 in, values in a 280 column,
+   35 a line. Starts 99 below the panel's top, as in Figma. */
+.fieldForm {
+  display: flex;
+  flex-direction: column;
+  margin-top: calc(15 * var(--u));
+  padding-left: calc(60 * var(--u));
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: calc(140 * var(--u)) calc(280 * var(--u));
+  column-gap: calc(10 * var(--u));
+  align-items: start;
+  line-height: calc(35 * var(--u));
+}
+
+.fieldLabel {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Reads as plain text like the design; shows a box on hover and focus.
+   The box is 2 shorter than the 35 line, with 1 above and below, so the
+   rows keep their spacing and the text stays put. */
+.fieldInput {
+  width: 100%;
+  height: calc(33 * var(--u));
+  box-sizing: border-box;
+  margin: calc(1 * var(--u)) 0;
+  padding: 0 calc(6 * var(--u));
+  border: none;
+  border-radius: calc(5 * var(--u));
+  outline: none;
+  background-color: transparent;
+  color: #ffffff;
+  font-family: 'Raleway', sans-serif;
+  font-size: calc(18 * var(--u));
+  font-weight: 400;
+  line-height: calc(33 * var(--u));
+  transition: background-color 0.15s ease;
+}
+
+/* The URI wraps over up to three lines: a 103-high box (three 35 lines
+   less the 2 trimmed off every box) holding three 34.33 lines. */
+.fieldInputTall {
+  height: calc(103 * var(--u));
+  line-height: calc(103 / 3 * var(--u));
+  resize: none;
+  overflow: hidden;
+  word-break: break-all;
+}
+
+.fieldInput:hover,
+.fieldInput:focus {
+  background-color: #111111;
+}
+
+.fieldInput:focus-visible {
+  outline: 2px solid #ffffff;
+}
+
+.editorNotice {
+  margin: calc(20 * var(--u)) 0 0;
+  padding-left: calc(210 * var(--u));
+  font-size: calc(16 * var(--u));
+  font-weight: 500;
+}
+
+.editorError {
+  color: #ff8a80;
+}
+
+/* Delete Field, centred along the bottom. */
+.editorButtons {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+}
+
+/* Messages in the editor (e.g. no fields yet) sit in the middle. */
+.fieldEditor > .tileMessage {
+  margin: auto 0;
+}
+
+/* ---------- Pop-ups ---------- */
+
+.adminDialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: calc(20 * var(--u));
+}

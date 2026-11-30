@@ -1,0 +1,11 @@
+[
+  {
+    "origin": [
+      "http://localhost:4200",
+      "https://thermoweb-d52d3.web.app",
+      "https://thermoweb-d52d3.firebaseapp.com"
+    ],
+    "method": ["GET"],
+    "maxAgeSeconds": 3600
+  }
+]
