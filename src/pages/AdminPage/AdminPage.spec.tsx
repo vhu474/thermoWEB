@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { Auth } from 'firebase/auth';
 import type { FirebaseStorage } from 'firebase/storage';
@@ -38,9 +44,7 @@ const url = 'https://iotguru.cloud/field/pChrcEl7tBGUUJ2w6joR8Q/temperature';
 const booth = (): Booth => ({
   id: 'b1.json',
   name: 'Spray Booth 1',
-  fields: [
-    { label: 'Temperature', url, unit: '°C' },
-  ],
+  fields: [{ label: 'Temperature', url, unit: '°C' }],
 });
 
 const renderPage = () =>
@@ -80,7 +84,11 @@ it('shows users, the first user’s devices and the field settings', async () =>
   expect(screen.getByText(/Welcome/).textContent).toBe(
     'Welcome, AdministratorVishnu Hu'
   );
-  expect(tabs('Users')).toEqual(['ana@example.com', 'bob@example.com', 'ADD USER']);
+  expect(tabs('Users')).toEqual([
+    'ana@example.com',
+    'bob@example.com',
+    'ADD USER',
+  ]);
   expect(tabs('Devices')).toEqual(['Spray Booth 1', 'ADD DEVICE']);
   expect(tabs('Fields')).toEqual(['Temperature', 'ADD FIELD']);
   const editor = within(
@@ -143,7 +151,9 @@ it('saves with Enter and undoes with Escape', async () => {
   fireEvent.change(name, { target: { value: 'Cabin Temp' } });
   fireEvent.keyDown(name, { key: 'Enter' });
   fireEvent.blur(name);
-  await waitFor(() => expect(tabs('Fields')).toEqual(['Cabin Temp', 'ADD FIELD']));
+  await waitFor(() =>
+    expect(tabs('Fields')).toEqual(['Cabin Temp', 'ADD FIELD'])
+  );
 });
 
 it('keeps an edit to one box when another box finishes saving', async () => {
@@ -180,7 +190,9 @@ it('adds a field from the pop-up and opens it', async () => {
   });
   fireEvent.click(dialog.getByRole('button', { name: 'Add field' }));
 
-  await waitFor(() => expect(tabs('Fields')).toEqual(['Temperature', 'Gas', 'ADD FIELD']));
+  await waitFor(() =>
+    expect(tabs('Fields')).toEqual(['Temperature', 'Gas', 'ADD FIELD'])
+  );
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(input('Field Name:').value).toBe('Gas');
   expect(input('Field Units:').value).toBe('ppm');
@@ -259,7 +271,11 @@ it('adds a device named in the pop-up', async () => {
     name: 'Spray Booth 2',
     fields: [],
   });
-  expect(tabs('Devices')).toEqual(['Spray Booth 1', 'Spray Booth 2', 'ADD DEVICE']);
+  expect(tabs('Devices')).toEqual([
+    'Spray Booth 1',
+    'Spray Booth 2',
+    'ADD DEVICE',
+  ]);
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
@@ -284,8 +300,16 @@ it('deletes a device after confirming, keeping the user listed', async () => {
   );
 
   expect(await screen.findByText(/No devices yet/)).toBeTruthy();
-  expect(mocks.deleteBooth).toHaveBeenCalledWith(storage, 'ana@example.com', 'b1.json');
-  expect(tabs('Users')).toEqual(['ana@example.com', 'bob@example.com', 'ADD USER']);
+  expect(mocks.deleteBooth).toHaveBeenCalledWith(
+    storage,
+    'ana@example.com',
+    'b1.json'
+  );
+  expect(tabs('Users')).toEqual([
+    'ana@example.com',
+    'bob@example.com',
+    'ADD USER',
+  ]);
 });
 
 it('adds a user, lowercased, and opens them', async () => {
@@ -305,7 +329,10 @@ it('adds a user, lowercased, and opens them', async () => {
     'cara@example.com',
     'ADD USER',
   ]);
-  expect(mocks.loadBooths).toHaveBeenLastCalledWith(storage, 'cara@example.com');
+  expect(mocks.loadBooths).toHaveBeenLastCalledWith(
+    storage,
+    'cara@example.com'
+  );
 });
 
 it('does not load anything for accounts that are not staff', () => {

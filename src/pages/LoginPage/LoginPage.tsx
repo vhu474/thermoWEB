@@ -6,12 +6,12 @@ import './LoginPage.css';
 import {
   PendingGoogleLink,
   completeSignInLink,
-  describeAuthError,
   getSavedEmail,
   isPopupClosed,
   isSignInLink,
   linkGoogle,
   sendSignInLink,
+  reportAuthError,
   signInWithGoogle,
 } from '../../auth/signIn';
 import { isStaffEmail } from '../../storage/booths';
@@ -93,7 +93,7 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
         }
 
         // Staff go to the admin page, customers to their booths.
-        navigate(isStaffEmail(user.email) ? '/AdminPage' : '/FilesPage');
+        navigate(isStaffEmail(user.email) ? '/admin' : '/booths');
       }),
     [auth, navigate]
   );
@@ -107,7 +107,7 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
         setDialog(null);
       } catch (error) {
         setDialog(null);
-        setMessage(describeAuthError(error));
+        setMessage(reportAuthError(error));
       } finally {
         setBusy(false);
       }
@@ -139,7 +139,7 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
       setResent(false);
       setDialog({ kind: 'checkEmail', email: address });
     } catch (error) {
-      setMessage(describeAuthError(error));
+      setMessage(reportAuthError(error));
     } finally {
       setBusy(false);
     }
@@ -161,7 +161,7 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
         );
       }
     } catch (error) {
-      if (!isPopupClosed(error)) setMessage(describeAuthError(error));
+      if (!isPopupClosed(error)) setMessage(reportAuthError(error));
     } finally {
       setBusy(false);
       // The Google window has finished or been closed.
@@ -179,7 +179,7 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
       setResent(true);
     } catch (error) {
       setDialog(null);
-      setMessage(describeAuthError(error));
+      setMessage(reportAuthError(error));
     } finally {
       setBusy(false);
     }

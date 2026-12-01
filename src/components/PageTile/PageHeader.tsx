@@ -6,7 +6,8 @@ import type { User } from 'firebase/auth';
 import './pageTile.css';
 
 /** Google photos come at 96px; ask for 192px so they stay sharp. */
-export const sharpPhotoURL = (url: string) => url.replace(/=s\d+-c$/, '=s192-c');
+export const sharpPhotoURL = (url: string) =>
+  url.replace(/=s\d+-c$/, '=s192-c');
 
 /** The name as Google has it, e.g. "Jane Smith"; with no name (email
  *  sign-ins), the part of the email before "@". */

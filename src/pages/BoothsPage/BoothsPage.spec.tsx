@@ -3,8 +3,11 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import type { Auth } from 'firebase/auth';
 import type { FirebaseStorage } from 'firebase/storage';
 import type { Booth } from '../../storage/booths';
-import FilesPage from './FilesPage';
-import { displayName, sharpPhotoURL } from '../../components/PageTile/PageHeader';
+import BoothsPage from './BoothsPage';
+import {
+  displayName,
+  sharpPhotoURL,
+} from '../../components/PageTile/PageHeader';
 
 const mocks = vi.hoisted(() => ({
   loadBooths: vi.fn(),
@@ -46,14 +49,16 @@ const booths: Booth[] = [
 ];
 
 /** Shows the page's current URL query, for checking what's saved in it. */
-const Search = () => <output data-testid="search">{useLocation().search}</output>;
+const Search = () => (
+  <output data-testid="search">{useLocation().search}</output>
+);
 const search = () =>
   new URLSearchParams(screen.getByTestId('search').textContent ?? '');
 
 const renderPage = (query = '') =>
   render(
-    <MemoryRouter initialEntries={[`/FilesPage${query}`]}>
-      <FilesPage auth={auth} storage={storage} />
+    <MemoryRouter initialEntries={[`/booths${query}`]}>
+      <BoothsPage auth={auth} storage={storage} />
       <Search />
     </MemoryRouter>
   );
@@ -81,9 +86,13 @@ it('shows the client and their booths, with the first booth and field open', asy
   mocks.loadBooths.mockResolvedValue(booths);
   renderPage();
 
-  expect(await screen.findByRole('button', { name: 'Spray Booth 2' })).toBeTruthy();
+  expect(
+    await screen.findByRole('button', { name: 'Spray Booth 2' })
+  ).toBeTruthy();
   expect(mocks.loadBooths).toHaveBeenCalledWith(storage, 'Ana@Example.com');
-  expect(screen.getByText(/Welcome/).textContent).toBe('Welcome, ClientAna Smith');
+  expect(screen.getByText(/Welcome/).textContent).toBe(
+    'Welcome, ClientAna Smith'
+  );
   expect(pressed('Spray booths')).toEqual(['Spray Booth 1']);
   expect(tabs('Fields').map((tab) => tab.textContent)).toEqual([
     'Temperature',
@@ -117,7 +126,9 @@ it('opens the booth and field named in the URL, and keeps clicks in it', async (
   fireEvent.click(screen.getByRole('button', { name: 'Spray Booth 2' }));
   expect(search().get('booth')).toBe('b2.json');
   expect(search().has('field')).toBe(false);
-  expect(screen.getByRole('heading', { name: 'Fan of Spray Booth 2' })).toBeTruthy();
+  expect(
+    screen.getByRole('heading', { name: 'Fan of Spray Booth 2' })
+  ).toBeTruthy();
 });
 
 it('fetches the open field’s readings', async () => {
@@ -136,11 +147,13 @@ it('reads the plot settings from the URL and saves changes to it', async () => {
   mocks.loadBooths.mockResolvedValue(booths);
   renderPage('?temperature.ymax=120&temperature.width=3');
 
-  const width = (await screen.findByLabelText('Line Width:')) as HTMLInputElement;
+  const width = (await screen.findByLabelText(
+    'Line Width:'
+  )) as HTMLInputElement;
   expect(width.value).toBe('3 Pixels');
-  expect((screen.getByLabelText('Y Scale Max:') as HTMLInputElement).value).toBe(
-    '120'
-  );
+  expect(
+    (screen.getByLabelText('Y Scale Max:') as HTMLInputElement).value
+  ).toBe('120');
 
   const color = screen.getByLabelText('Line Color:');
   fireEvent.change(color, { target: { value: '#112233' } });
@@ -183,7 +196,9 @@ it('offers a retry when loading fails', async () => {
 
   fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
 
-  expect(await screen.findByRole('button', { name: 'Spray Booth 1' })).toBeTruthy();
+  expect(
+    await screen.findByRole('button', { name: 'Spray Booth 1' })
+  ).toBeTruthy();
   expect(mocks.loadBooths).toHaveBeenCalledTimes(2);
 });
 
@@ -206,7 +221,10 @@ it('waits for the sign-in to load before loading booths', () => {
 describe('displayName', () => {
   it.each([
     [{ displayName: 'Jane Smith', email: 'j@x.com' }, 'Jane Smith'],
-    [{ displayName: ' jane van der Berg ', email: 'j@x.com' }, 'jane van der Berg'],
+    [
+      { displayName: ' jane van der Berg ', email: 'j@x.com' },
+      'jane van der Berg',
+    ],
     [{ displayName: null, email: 'jane.smith@x.com' }, 'jane.smith'],
     [{ displayName: '  ', email: 'jane@x.com' }, 'jane'],
   ])('%o → %s', (user, name) => {

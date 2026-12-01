@@ -109,10 +109,15 @@ export const isPopupClosed = (error: unknown) =>
     errorCode(error)
   );
 
+/** Logs the exact Firebase code (for the browser console, F12) and returns
+ *  the plain-English message to show. */
+export const reportAuthError = (error: unknown) => {
+  console.warn('Sign-in error:', errorCode(error) || error);
+  return describeAuthError(error);
+};
+
 /** Plain-English message for a Firebase auth error. */
 export const describeAuthError = (error: unknown) => {
-  // The exact Firebase code, for checking in the browser console (F12).
-  console.warn('Sign-in error:', errorCode(error) || error);
   switch (errorCode(error)) {
     case 'auth/invalid-email':
     case 'auth/missing-email':

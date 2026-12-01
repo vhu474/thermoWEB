@@ -1,7 +1,6 @@
 import {
   DEFAULT_SETTINGS,
   dayRange,
-  fieldSlug,
   gridValues,
   parseSetting,
   readSettings,
@@ -84,16 +83,11 @@ it('writes a setting without the colour’s #', () => {
   expect(params.toString()).toBe('booth=b1.json');
 });
 
-it('names fields in the URL by letters and digits only', () => {
-  expect(fieldSlug('Gas Flow (m³)')).toBe('gasflowm');
-  expect(fieldSlug('°')).toBe('field');
-});
-
 it('spaces the default 5 grid lines from 0 to 100 as 0, 25, 50, 75, 100', () => {
   expect(gridValues(DEFAULT_SETTINGS)).toEqual([0, 25, 50, 75, 100]);
-  expect(gridValues({ ...DEFAULT_SETTINGS, ymin: 0, ymax: 1, grid: 4 })).toEqual(
-    [0, 0.333, 0.667, 1]
-  );
+  expect(
+    gridValues({ ...DEFAULT_SETTINGS, ymin: 0, ymax: 1, grid: 4 })
+  ).toEqual([0, 0.333, 0.667, 1]);
 });
 
 describe('the plot date', () => {

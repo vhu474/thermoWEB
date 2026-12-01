@@ -4,7 +4,7 @@
 //   /users/{their email in lowercase}/, which holds their spray booth
 //   (SBI) JSON files. Customers can't write anything: a customer's folder
 //   only exists once staff add their first SBI file to it.
-//   See "Technical Requirements.txt".
+//   See docs/requirements.md.
 //
 // These are a copy of the live rules, which are edited in the Firebase
 // Console (Storage → Rules). The GitHub deploy only publishes Hosting, so

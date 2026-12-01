@@ -2,7 +2,7 @@
 // change them, bookmark the link and get the same chart next time. Nothing
 // here is stored in Firebase.
 //
-//   /FilesPage?booth=device-1.json&field=Temperature&date=2026-11-30
+//   /booths?booth=device-1.json&field=Temperature&date=2026-11-30
 //     &temperature.ymin=0&temperature.ymax=100&temperature.grid=5
 //     &temperature.width=2&temperature.color=EE2D30
 //
@@ -12,6 +12,8 @@
 // - {field}.ymin / .ymax / .grid / .width / .color: each field's own chart
 //   settings ({field} is the field's name in lower case, letters and digits
 //   only), so one link can set up every field. Left out, the defaults apply.
+
+import { fieldSlug } from '../../storage/booths';
 
 export type PlotSettings = {
   ymin: number;
@@ -36,10 +38,6 @@ export type SettingKey = keyof PlotSettings;
 
 const COLOR = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-/** The URL prefix for a field's settings, e.g. 'Gas Flow' → 'gasflow'. */
-export const fieldSlug = (label: string) =>
-  label.toLowerCase().replace(/[^a-z0-9]/g, '') || 'field';
 
 const param = (label: string, key: SettingKey) => `${fieldSlug(label)}.${key}`;
 
@@ -185,10 +183,11 @@ export const dayRange = (date: string | null, now = Date.now()) => {
 /** A date the way the design shows it, e.g. '30/NOV/2026'. */
 export const showDate = (time: number) => {
   const date = new Date(time);
-  const month = date
-    .toLocaleString('en', { month: 'short' })
-    .toUpperCase();
-  return `${String(date.getDate()).padStart(2, '0')}/${month}/${date.getFullYear()}`;
+  const month = date.toLocaleString('en', { month: 'short' }).toUpperCase();
+  return `${String(date.getDate()).padStart(
+    2,
+    '0'
+  )}/${month}/${date.getFullYear()}`;
 };
 
 /** How long ago the plot date was, with its day of the week, in the

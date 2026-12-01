@@ -1,0 +1,28 @@
+# Glossary
+
+Terms used in this project's docs and code.
+
+| Term                          | Meaning                                                                                                                         |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Monorepo**                  | One Git repository that can hold several apps or libraries together                                                             |
+| **CLI**                       | Command-line interface: the terminal (PowerShell, Command Prompt, etc.)                                                         |
+| **Node.js**                   | Runs JavaScript outside the browser. Needed for the build tools                                                                 |
+| **npm**                       | Node's package manager. Installs the libraries listed in `package.json` into `node_modules/`                                    |
+| **`npm install` vs `npm ci`** | `install` is for everyday use. `ci` does a clean, exact install from `package-lock.json` (used by GitHub Actions)               |
+| **`npx`**                     | Runs a command from a project dependency without installing it globally                                                         |
+| **Dependencies**              | External libraries the project uses (React, Firebase, …)                                                                        |
+| **Build**                     | Turns the source code into optimised static files (`dist/`) that a browser can load                                             |
+| **Dev server**                | A local web server for development, with hot reload                                                                             |
+| **SPA (single-page app)**     | One HTML page where JavaScript swaps the content. `firebase.json` sends every URL to `index.html` so routes like `/booths` work |
+| **Routing**                   | Mapping URLs to pages                                                                                                           |
+| **Component**                 | A reusable piece of UI written as a function (e.g. `BoothsPage`)                                                                |
+| **Hosting**                   | The service that serves the website to visitors                                                                                 |
+| **CI/CD**                     | Continuous Integration / Continuous Deployment: code is automatically checked, built and deployed when you push                 |
+| **Workflow**                  | A GitHub Actions config file (`.yml`) describing the automatic steps                                                            |
+| **Preview channel**           | A temporary Firebase URL for testing a PR before it goes live                                                                   |
+| **OAuth**                     | The standard behind "Sign in with Google"                                                                                       |
+| **Auth domain**               | The domain Firebase uses to run the sign-in flow (`authDomain` in the config)                                                   |
+| **Security rules**            | Firebase rules that decide who can read/write data. They are enforced on Google's servers, not in this code                     |
+| **Environment**               | Where the code runs: _local_ (your PC) or _production_ (the live site)                                                          |
+| **SBI file**                  | Spray Booth Information: one JSON file per booth, holding its name and fields (see [requirements](requirements.md))             |
+| **Field**                     | One IoT GURU measurement of a booth, such as temperature, identified by its IoT GURU URL                                        |

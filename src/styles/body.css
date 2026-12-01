@@ -1,8 +1,8 @@
 /* Shared body style imported by every page. Change the background here. */
-/* The page doesn't scroll. Each page's tile fits in the window, at most 70%
-   of its width and 92% of its height, so there's always at least 4% of the
-   window's height above and below it (see --u in pageTile.css and
-   LoginPage.css). */
+/* On large windows the page doesn't scroll: each page's tile fits in the
+   window, at most 70% of its width and 92% of its height, so there's always
+   at least 4% of the window's height above and below it (see --u in
+   pageTile.css and LoginPage.css). Smaller windows scroll; see the end. */
 html,
 body {
   height: 100%;
@@ -40,4 +40,35 @@ body {
   display: flex;
   justify-content: center; /* Centers horizontally */
   align-items: center; /* Centers vertically */
+}
+
+/* Compact layout (see src/components/PageTile/pageTile.css), and the login
+   page's stacked layout on any portrait screen: the page scrolls instead. A
+   tile that fits is still centred by its auto margins; one that doesn't
+   starts at the top rather than being cut off. */
+@media (orientation: portrait), (max-width: 857px), (max-height: 652px) {
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow: auto;
+  }
+
+  body {
+    align-items: flex-start;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+
+  /* React's root holds the tile. It takes the page's width (and may be
+     narrower than a long row of tabs, which scrolls instead), and at least
+     its height, so the tile's auto margins centre it when it fits. */
+  #root {
+    width: 100%;
+    min-width: 0;
+    min-height: calc(100vh - 32px);
+    min-height: calc(100dvh - 32px);
+    display: flex;
+    flex-direction: column;
+  }
 }

@@ -1,19 +1,18 @@
 {
-  "name": "@thermo-web/source",
+  "name": "thermoflo-iot",
   "version": "0.0.0",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "start": "nx serve",
     "build": "nx build",
-    "test": "nx test"
+    "test": "nx test",
+    "lint": "nx lint",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "check": "npm run lint && npm run typecheck && npm test"
   },
   "private": true,
   "dependencies": {
-    "@emotion/react": "^11.13.0",
-    "@emotion/styled": "^11.13.0",
-    "@mui/icons-material": "^5.16.7",
-    "@mui/material": "^5.16.7",
     "firebase": "^10.12.5",
     "react": "18.3.1",
     "react-dom": "18.3.1",
@@ -21,7 +20,6 @@
     "react-router-dom": "^6.26.0"
   },
   "devDependencies": {
-    "@nrwl/nx": "^7.8.7",
     "@nx/eslint": "19.5.7",
     "@nx/eslint-plugin": "19.5.7",
     "@nx/js": "19.5.7",

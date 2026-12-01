@@ -235,7 +235,11 @@ void main() {
   outColor = vec4(clamp(rgb, 0.0, 1.0), 1.0);
 }`;
 
-function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
+function compile(
+  gl: WebGL2RenderingContext,
+  type: number,
+  source: string
+): WebGLShader {
   const shader = gl.createShader(type);
   if (!shader) throw new Error('createShader failed');
   gl.shaderSource(shader, source);
@@ -269,7 +273,11 @@ function setup(canvas: HTMLCanvasElement, s: Settings): (() => void) | null {
   // One triangle that covers the whole screen.
   gl.bindVertexArray(gl.createVertexArray());
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW
+  );
   const aPos = gl.getAttribLocation(program, 'aPos');
   gl.enableVertexAttribArray(aPos);
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
@@ -285,8 +293,22 @@ function setup(canvas: HTMLCanvasElement, s: Settings): (() => void) | null {
   gl.uniform2f(u('uDir'), s.uDir[0], s.uDir[1]);
   gl.uniform2f(u('uCenter'), s.uCenter[0], s.uCenter[1]);
   for (const name of [
-    'uAspect', 'uLineLen', 'uRadius', 'uPower', 'uEase', 'uBlobSize', 'uBlobEdge', 'uWarp',
-    'uWarpScale', 'uSeed', 'uGrainSeed', 'uGrain', 'uSat', 'uBright', 'uContrast', 'uVignette',
+    'uAspect',
+    'uLineLen',
+    'uRadius',
+    'uPower',
+    'uEase',
+    'uBlobSize',
+    'uBlobEdge',
+    'uWarp',
+    'uWarpScale',
+    'uSeed',
+    'uGrainSeed',
+    'uGrain',
+    'uSat',
+    'uBright',
+    'uContrast',
+    'uVignette',
     'uDither',
   ] as const) {
     gl.uniform1f(u(name), s[name]);
@@ -310,7 +332,9 @@ function setup(canvas: HTMLCanvasElement, s: Settings): (() => void) | null {
     // Crop the design frame to the screen's shape, centred, like "cover".
     const screenAspect = w / h;
     const size =
-      screenAspect > s.uAspect ? [1, s.uAspect / screenAspect] : [screenAspect / s.uAspect, 1];
+      screenAspect > s.uAspect
+        ? [1, s.uAspect / screenAspect]
+        : [screenAspect / s.uAspect, 1];
     const fullW = w / size[0];
     const fullH = h / size[1];
     gl.uniform2f(uRegSize, size[0], size[1]);

@@ -1,7 +1,7 @@
 // A user's spray booths ("devices" on the admin page): the SBI (Spray Booth
 // Information) JSON files in /users/{email in lowercase}/, one per booth.
 // Customers can only read their own folder; staff can read and write all of
-// them (storage.rules). See "Technical Requirements.txt".
+// them (storage.rules). See docs/requirements.md.
 //
 // Example SBI file:
 // {
@@ -15,7 +15,7 @@
 // Reading a field's values needs only its URL, and the field must be public
 // (src/iotguru/measurements.ts). Chart settings (Y scale, line width and
 // colour) aren't stored: customers set them in the page's URL
-// (src/pages/FilesPage/plotSettings.ts). Older files may still have them;
+// (src/pages/BoothsPage/plotSettings.ts). Older files may still have them;
 // they're ignored, and dropped the next time staff save the booth.
 
 import {
@@ -48,8 +48,18 @@ export type Booth = {
 export const isStaffEmail = (email?: string | null) =>
   !!email && /@thermoflo\.co\.nz$/i.test(email);
 
+/** A field's key in chart links (its plot settings in the URL), from its
+ *  name: letters and digits only, e.g. 'Gas Flow' → 'gasflow'. Two fields of
+ *  one booth must not share a key (fieldDraft.ts checks this). */
+export const fieldSlug = (label: string) =>
+  label.toLowerCase().replace(/[^a-z0-9]/g, '') || 'field';
+
 /** The folder holding a user's SBI files. */
 export const userFolder = (email: string) => `users/${email.toLowerCase()}`;
+
+/** True when the security rules refused this account. */
+export const isAccessDenied = (error: unknown) =>
+  (error as StorageError)?.code === 'storage/unauthorized';
 
 const isText = (value: unknown): value is string =>
   typeof value === 'string' && value.trim() !== '';
@@ -60,9 +70,7 @@ const isText = (value: unknown): value is string =>
  * ° is awkward to type. Anything else is kept as typed, trimmed.
  */
 export const normaliseUnit = (unit: string) => {
-  const match = unit
-    .trim()
-    .match(/^(?:deg(?:rees?)?\s*|[°˚º]\s*)?([cf])$/i);
+  const match = unit.trim().match(/^(?:deg(?:rees?)?\s*|[°˚º]\s*)?([cf])$/i);
   return match ? `°${match[1].toUpperCase()}` : unit.trim();
 };
 
@@ -108,13 +116,12 @@ export const loadBooths = async (
         try {
           const text = new TextDecoder().decode(await getBytes(item));
           const booth = parseBooth(item.name, JSON.parse(text));
-          if (!booth) console.warn(`Skipping ${item.fullPath}: not an SBI file`);
+          if (!booth)
+            console.warn(`Skipping ${item.fullPath}: not an SBI file`);
           return booth;
         } catch (error) {
           // Access problems apply to the whole folder, so report those.
-          if ((error as StorageError)?.code === 'storage/unauthorized') {
-            throw error;
-          }
+          if (isAccessDenied(error)) throw error;
           console.warn(`Skipping ${item.fullPath}:`, error);
           return null;
         }

@@ -169,3 +169,21 @@ describe('describeAuthError', () => {
     );
   });
 });
+
+describe('reportAuthError', () => {
+  it('logs the Firebase code and returns the message to show', () => {
+    const warn = vi.mocked(console.warn);
+    warn.mockClear();
+    expect(signIn.reportAuthError(authError('auth/invalid-email'))).toBe(
+      'That email address doesn’t look right.'
+    );
+    expect(warn).toHaveBeenCalledWith('Sign-in error:', 'auth/invalid-email');
+  });
+
+  it('describing an error on its own logs nothing', () => {
+    const warn = vi.mocked(console.warn);
+    warn.mockClear();
+    signIn.describeAuthError(authError('auth/invalid-email'));
+    expect(warn).not.toHaveBeenCalled();
+  });
+});

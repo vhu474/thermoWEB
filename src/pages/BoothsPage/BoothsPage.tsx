@@ -1,4 +1,4 @@
-// The client page: a 1000 x 1000 tile from the Figma page "ThermoFLO IoT".
+// The client page (/booths): a 1000 x 1000 tile.
 // - Header: the user's photo, their role and first name, and SIGN OUT.
 // - Column 1: the user's spray booths. Column 2: the selected booth's fields.
 // - Main panel: the selected field's chart, plot settings and readings
@@ -14,10 +14,14 @@ import { FirebaseStorage } from 'firebase/storage';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import '../../styles/body.css';
 import '../../components/PageTile/pageTile.css';
-import './FilesPage.css';
+import './BoothsPage.css';
 import PageHeader from '../../components/PageTile/PageHeader';
-import { isAccessDenied } from '../../storage/files';
-import { Booth, isStaffEmail, loadBooths } from '../../storage/booths';
+import {
+  Booth,
+  isAccessDenied,
+  isStaffEmail,
+  loadBooths,
+} from '../../storage/booths';
 import FieldPlot from './FieldPlot';
 
 type Status =
@@ -26,7 +30,7 @@ type Status =
   | { kind: 'denied' }
   | { kind: 'error' };
 
-const FilesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
+const BoothsPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   const navigate = useNavigate();
   const [user] = useAuthState(props.auth);
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
@@ -68,8 +72,7 @@ const FilesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
 
   // The booth and field named in the URL, or else the first of each.
   const booths = status.kind === 'ready' ? status.booths : [];
-  const booth =
-    booths.find((b) => b.id === params.get('booth')) ?? booths[0];
+  const booth = booths.find((b) => b.id === params.get('booth')) ?? booths[0];
   const field =
     booth?.fields.find((f) => f.label === params.get('field')) ??
     booth?.fields[0];
@@ -128,7 +131,7 @@ const FilesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
         ))}
       </nav>
 
-      <main className="filesMain">
+      <main className="boothsMain">
         {status.kind === 'loading' && message('Loading spray booths…')}
         {status.kind === 'denied' &&
           message('Your account doesn’t have access to its spray booths.')}
@@ -148,7 +151,9 @@ const FilesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
         {status.kind === 'ready' &&
           !booths.length &&
           message('No spray booths assigned yet.')}
-        {booth && !booth.fields.length && message('This booth has no fields yet.')}
+        {booth &&
+          !booth.fields.length &&
+          message('This booth has no fields yet.')}
         {booth && field && (
           <FieldPlot
             key={`${booth.id}:${field.label}`}
@@ -163,4 +168,4 @@ const FilesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   );
 };
 
-export default FilesPage;
+export default BoothsPage;

@@ -1,17 +1,42 @@
-/* The 1000 x 1000 tile shared by the signed-in pages (client and admin),
-   from the Figma page "ThermoFLO IoT"; 1000px is the standard page width.
+/* The 1000 x 1000 tile shared by the signed-in pages (client and admin);
+   1000px is the standard page width.
 
-   Every size is a multiple of --u, one Figma pixel scaled to the screen, the
-   same way as the login page: the tile is as big as fits in the window, up to
-   70% of its width and 92% of its height (leaving 4% above and below).
+   Every size is a multiple of --u, one design pixel. There are two layouts:
 
-   Layout: a 150-high header across the top, then three columns:
-   150 | 150 | main panel (700). */
+   - The tile (large windows): --u scales the 1000 x 1000 design to fit the
+     window, up to 70% of its width and 92% of its height (leaving 4% above
+     and below). A 150-high header across the top, then three columns:
+     150 | 150 | main panel (700).
+
+   - Compact (phones, small or zoomed windows): once the tile would make
+     --u smaller than 0.6, i.e. tab text under about 11px, the page becomes a
+     single column that scrolls, and --u is set in rem. The design's sizes
+     are then real sizes that follow browser zoom and the reader's font
+     size. That happens below 857 x 652 (0.6 = 70% of 857 / 1000 = 92% of
+     652 / 1000), which also covers zooming in to about 165% or more on a
+     1920 x 1080 screen.
+
+     The same breakpoint is repeated in body.css, BoothsPage.css,
+     AdminPage.css and LoginPage.css, since CSS can't share it:
+       @media (max-width: 857px), (max-height: 652px)
+
+   In the tile, small text never goes below --min-text, so short laptop
+   screens stay readable. */
+
+:root {
+  /* The smallest text on the signed-in pages: 11px at the default font size. */
+  --min-text: 0.6875rem;
+  /* One design pixel in the compact layout: 0.88px at the default font size,
+     so the design's 18px body text reads at about 16px. */
+  --compact-u: 0.055rem;
+}
 
 .pageTile {
   --u: min(70vw / 1000, 92vh / 1000);
   width: calc(1000 * var(--u));
   height: calc(1000 * var(--u));
+  /* Centred in the page, even when the page scrolls (body.css). */
+  margin: auto;
   display: grid;
   grid-template-columns: calc(150 * var(--u)) calc(150 * var(--u)) 1fr;
   grid-template-rows: calc(150 * var(--u)) 1fr;
@@ -101,7 +126,7 @@
   background-color: transparent;
   color: #ffffff;
   font-family: 'Raleway', sans-serif;
-  font-size: calc(18 * var(--u));
+  font-size: max(calc(18 * var(--u)), var(--min-text));
   font-weight: 400;
   line-height: normal;
   text-align: center;
@@ -128,7 +153,7 @@
 .tileMessage {
   margin: 0;
   padding: 0 calc(40 * var(--u));
-  font-size: calc(18 * var(--u));
+  font-size: max(calc(18 * var(--u)), var(--min-text));
   font-weight: 500;
   text-align: center;
 }
@@ -190,7 +215,7 @@
 }
 
 .tileDialogText {
-  font-size: calc(18 * var(--u));
+  font-size: max(calc(18 * var(--u)), var(--min-text));
   font-weight: 500;
   line-height: 1.4;
 }
@@ -199,7 +224,7 @@
   display: flex;
   flex-direction: column;
   gap: calc(8 * var(--u));
-  font-size: calc(16 * var(--u));
+  font-size: max(calc(16 * var(--u)), var(--min-text));
   font-weight: 500;
 }
 
@@ -213,7 +238,7 @@
   background-color: #111111;
   color: #ffffff;
   font-family: 'Raleway', sans-serif;
-  font-size: calc(18 * var(--u));
+  font-size: max(calc(18 * var(--u)), var(--min-text));
   font-weight: 500;
 }
 
@@ -222,7 +247,7 @@
 }
 
 .tileDialogError {
-  font-size: calc(16 * var(--u));
+  font-size: max(calc(16 * var(--u)), var(--min-text));
   font-weight: 500;
   color: #ff8a80;
 }
@@ -237,7 +262,7 @@
   height: calc(50 * var(--u));
   padding: 0 calc(25 * var(--u));
   border-radius: calc(10 * var(--u));
-  font-size: calc(18 * var(--u));
+  font-size: max(calc(18 * var(--u)), var(--min-text));
 }
 
 /* For "Delete" in a confirmation pop-up. */
@@ -247,4 +272,85 @@
 
 .button.dangerButton:hover {
   background-color: #d0282b;
+}
+
+/* ---------- Compact layout: phones, small or zoomed windows ----------
+   One column that scrolls: the header, the first and second columns as
+   rows of tabs that scroll sideways, then the main panel. See the top of
+   this file for when it applies. */
+
+@media (max-width: 857px), (max-height: 652px) {
+  .pageTile {
+    --u: var(--compact-u);
+    width: 100%;
+    max-width: calc(760 * var(--u));
+    height: auto;
+    /* Without this, a long tab (e.g. an email address) would widen the
+       whole page instead of its row scrolling. */
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pageHeader {
+    flex: none;
+    height: calc(90 * var(--u));
+    gap: calc(16 * var(--u));
+    padding: 0 calc(16 * var(--u));
+  }
+
+  .userIcon {
+    width: calc(56 * var(--u));
+    height: calc(56 * var(--u));
+    font-size: calc(26 * var(--u));
+  }
+
+  /* Wraps rather than cutting "Welcome, Administrator" short. */
+  .userName {
+    flex: 1;
+    font-size: calc(18 * var(--u));
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .signOutButton {
+    flex: none;
+    white-space: nowrap;
+    width: auto;
+    height: calc(48 * var(--u));
+    padding: 0 calc(20 * var(--u));
+    font-size: calc(18 * var(--u));
+  }
+
+  /* The columns become rows of tabs, scrolling sideways when they don't fit. */
+  .tabColumn {
+    flex: none;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .tabColumnFirst {
+    border-bottom-left-radius: 0;
+  }
+
+  .tabButton {
+    min-width: calc(110 * var(--u));
+    height: calc(64 * var(--u));
+    padding: 0 calc(20 * var(--u));
+  }
+
+  .tileMessage {
+    padding: calc(40 * var(--u)) calc(20 * var(--u));
+  }
+
+  /* Pop-ups fit the screen, with 16px either side. */
+  .tileDialogBackdrop {
+    --u: var(--compact-u);
+  }
+
+  .tileDialog {
+    width: min(calc(480 * var(--u)), calc(100vw - 32px));
+    padding: calc(24 * var(--u));
+  }
 }

@@ -1,13 +1,12 @@
-// The client page's main panel for one field, from the Figma page
-// "ThermoFLO IoT": the title, the chart, the Plot Settings (kept in the URL,
+// The client page's main panel for one field: the title, the chart, the Plot Settings (kept in the URL,
 // see plotSettings.ts) and the Plot Chart list of the plot date's readings.
 // The plot date's readings are fetched from IoT GURU when it opens, and
 // every minute while it's today.
 
 import { KeyboardEvent, useEffect, useState } from 'react';
 import type { Booth, BoothField } from '../../storage/booths';
-import { Reading, loadReadings } from '../../iotguru/measurements';
 import PlotChart, { startOffset } from './PlotChart';
+import { useReadings } from './useReadings';
 import {
   LABELS,
   PlotSettings,
@@ -22,62 +21,6 @@ import {
   toDateParam,
   writeSetting,
 } from './plotSettings';
-
-/** How often to fetch new readings. */
-export const REFRESH_MS = 60 * 1000;
-
-type Readings =
-  | { kind: 'loading' }
-  | { kind: 'ready'; readings: Reading[] }
-  | { kind: 'error' };
-
-/** A day's readings for a field, fetched now and, while the day isn't over,
- *  every REFRESH_MS. A failed refresh keeps showing the last readings. */
-const useReadings = (
-  url: string,
-  day: { start: number; end: number },
-  now: () => number
-): Readings => {
-  // Tagged with the day they're for, so a different day's readings are
-  // never shown (or used to place the window) while the new ones load.
-  const [state, setState] = useState<{ day: number; readings: Readings }>({
-    day: day.start,
-    readings: { kind: 'loading' },
-  });
-  const { start, end } = day;
-
-  useEffect(() => {
-    let controller = new AbortController();
-    let loaded = false;
-    setState({ day: start, readings: { kind: 'loading' } });
-
-    const load = () => {
-      controller.abort();
-      controller = new AbortController();
-      loadReadings(url, { start, end }, controller.signal)
-        .then((readings) => {
-          loaded = true;
-          setState({ day: start, readings: { kind: 'ready', readings } });
-        })
-        .catch((error) => {
-          if (controller.signal.aborted) return;
-          console.error('Could not load readings', error);
-          if (!loaded) setState({ day: start, readings: { kind: 'error' } });
-        });
-    };
-
-    load();
-    // Past days don't change, so only today is refreshed.
-    const timer = now() < end ? setInterval(load, REFRESH_MS) : undefined;
-    return () => {
-      clearInterval(timer);
-      controller.abort();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [url, start, end]);
-
-  return state.day === start ? state.readings : { kind: 'loading' };
-};
 
 /** The same time of day, some days later (or earlier), in local time. */
 const shiftDay = (time: number, days: number) => {
@@ -95,7 +38,7 @@ const DayArrow = () => (
   </svg>
 );
 
-const settingRows: SettingKey[] =['width', 'color', 'ymin', 'ymax', 'grid'];
+const settingRows: SettingKey[] = ['width', 'color', 'ymin', 'ymax', 'grid'];
 
 const FieldPlot = (props: {
   booth: Booth;
@@ -260,11 +203,12 @@ const SettingInputs = (props: {
 }) => {
   const { settings } = props;
   const shown = (key: SettingKey) => showSetting(key, settings);
-  const [draft, setDraft] = useState<Record<SettingKey, string>>(() =>
-    Object.fromEntries(settingRows.map((key) => [key, shown(key)])) as Record<
-      SettingKey,
-      string
-    >
+  const [draft, setDraft] = useState<Record<SettingKey, string>>(
+    () =>
+      Object.fromEntries(settingRows.map((key) => [key, shown(key)])) as Record<
+        SettingKey,
+        string
+      >
   );
   const [error, setError] = useState('');
 
@@ -278,6 +222,8 @@ const SettingInputs = (props: {
         string
       >
     );
+    // Keyed on savedKey, the shown values as text, so a new settings object
+    // with the same values doesn't wipe what's being typed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [savedKey]);
 

@@ -30,11 +30,6 @@ export default defineConfig({
 
   plugins: [react(), nxViteTsPaths()],
 
-  // Uncomment this if you are using workers.
-  // worker: {
-  //  plugins: [ nxViteTsPaths() ],
-  // },
-
   build: {
     outDir: './dist/ThermoFLO-IoT',
     emptyOutDir: true,
@@ -47,7 +42,6 @@ export default defineConfig({
         // Split big third-party libraries into their own cacheable chunks
         manualChunks: {
           react: ['react', 'react-dom', 'react-router-dom'],
-          mui: ['@mui/material', '@emotion/react', '@emotion/styled'],
           firebase: ['firebase/app', 'firebase/auth', 'firebase/storage'],
         },
       },

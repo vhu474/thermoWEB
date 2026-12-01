@@ -1,7 +1,7 @@
-// The admin (staff) page: a 1000 x 1000 tile from the Figma page
-// "ThermoFLO IoT". Staff pick a user, then one of that user's devices
-// (spray booths), then edit its fields. Everything is saved as the user's
-// SBI files in /users/{email}/ (src/storage/booths.ts).
+// The admin (staff) page (/admin): a 1000 x 1000 tile. Staff pick a user,
+// then one of that user's devices (spray booths), then edit its fields.
+// Everything is saved as the user's SBI files in /users/{email}/
+// (src/storage/booths.ts). The pop-ups are in AdminDialogs.tsx.
 // - Column 1: users, plus ADD USER (a user's folder only exists in Storage
 //   once they have a device, so new users are kept here until then).
 // - Column 2: the user's devices, plus ADD DEVICE (asks for a name).
@@ -12,7 +12,6 @@
 //   the client page's URL.)
 
 import {
-  FormEvent,
   KeyboardEvent,
   ReactNode,
   useEffect,
@@ -28,12 +27,11 @@ import '../../styles/body.css';
 import '../../components/PageTile/pageTile.css';
 import './AdminPage.css';
 import PageHeader from '../../components/PageTile/PageHeader';
-import TileDialog from '../../components/PageTile/TileDialog';
-import { isAccessDenied } from '../../storage/files';
 import {
   Booth,
   BoothField,
   deleteBooth,
+  isAccessDenied,
   isStaffEmail,
   listUsers,
   loadBooths,
@@ -41,9 +39,15 @@ import {
   saveBooth,
 } from '../../storage/booths';
 import { FieldDraft, fromDraft, toDraft } from './fieldDraft';
+import {
+  AddDeviceDialog,
+  AddFieldDialog,
+  AddUserDialog,
+  ConfirmDialog,
+} from './AdminDialogs';
+import { DeviceDetails } from './DeviceDetails';
+import { createSaveQueue } from './saveQueue';
 import deleteIcon from '../../assets/admin/delete.svg';
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Dialog =
   | { kind: 'addUser' }
@@ -86,7 +90,7 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
     () =>
       onAuthStateChanged(props.auth, (currentUser) => {
         if (!currentUser) navigate('/');
-        else if (!isStaffEmail(currentUser.email)) navigate('/FilesPage');
+        else if (!isStaffEmail(currentUser.email)) navigate('/booths');
       }),
     [props.auth, navigate]
   );
@@ -149,7 +153,7 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   // The latest booths, for saves that run after other saves (see updateBooth).
   const boothsRef = useRef<Booth[]>([]);
   boothsRef.current = boothList;
-  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const saveQueue = useRef(createSaveQueue());
 
   // Fill the editor only when a different field is opened, so a save
   // finishing never wipes what's being typed in the next box. `reopen`
@@ -195,7 +199,7 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
    */
   const updateBooth = (id: string, change: (current: Booth) => Booth) => {
     const email = selectedUser;
-    const task = saveQueue.current.then(async () => {
+    return saveQueue.current.run(async () => {
       const current = boothsRef.current.find((b) => b.id === id);
       if (!current || !email) return undefined;
       const updated = change(current);
@@ -203,8 +207,6 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
       putBooth(updated);
       return updated;
     });
-    saveQueue.current = task.catch(() => undefined);
-    return task;
   };
 
   const selectUser = (email: string) => {
@@ -247,7 +249,10 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
    */
   const commitField = (current: FieldDraft = draft) => {
     if (!booth) return;
-    const result = fromDraft(current);
+    const result = fromDraft(
+      current,
+      booth.fields.filter((_, i) => i !== fieldIndex)
+    );
     if ('error' in result) {
       setNotice({ text: result.error, error: true });
       return;
@@ -303,9 +308,7 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
     const id = booth.id;
     run(async () => {
       // After any saves still running, so none of them re-creates the file.
-      const task = saveQueue.current.then(() => deleteBooth(storage, email, id));
-      saveQueue.current = task.catch(() => undefined);
-      await task;
+      await saveQueue.current.run(() => deleteBooth(storage, email, id));
       const rest = boothsRef.current.filter((b) => b.id !== id);
       boothsRef.current = rest;
       setBooths({ kind: 'ready', value: rest });
@@ -455,7 +458,9 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
               </div>
               {notice && (
                 <p
-                  className={`editorNotice${notice.error ? ' editorError' : ''}`}
+                  className={`editorNotice${
+                    notice.error ? ' editorError' : ''
+                  }`}
                   role={notice.error ? 'alert' : 'status'}
                 >
                   {notice.text}
@@ -481,13 +486,17 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
             <>
               {notice && (
                 <p
-                  className={`editorNotice${notice.error ? ' editorError' : ''}`}
+                  className={`editorNotice${
+                    notice.error ? ' editorError' : ''
+                  }`}
                   role={notice.error ? 'alert' : 'status'}
                 >
                   {notice.text}
                 </p>
               )}
-              {message('This device has no fields yet. Add one to get started.')}
+              {message(
+                'This device has no fields yet. Add one to get started.'
+              )}
             </>
           )}
         </section>
@@ -582,6 +591,7 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
       {dialog?.kind === 'addField' && booth && (
         <AddFieldDialog
           device={booth.name}
+          fields={booth.fields}
           onCancel={() => setDialog(null)}
           onAdd={handleAddField}
         />
@@ -621,296 +631,5 @@ const EmailLines = ({ email }: { email: string }) => {
     </>
   );
 };
-
-/**
- * The device's name, editable in place to fix a typo. A change is saved when
- * you press Enter or leave the box; Escape puts it back. An empty name isn't
- * saved.
- */
-const DeviceDetails = (props: {
-  booth: Booth;
-  onSave: (name: string) => void;
-  onInvalid: (message: string) => void;
-}) => {
-  const { booth } = props;
-  const [name, setName] = useState(booth.name);
-
-  // Show the saved name again whenever it changes.
-  useEffect(() => setName(booth.name), [booth.name]);
-
-  const commit = () => {
-    const newName = name.trim();
-    if (!newName) {
-      setName(booth.name);
-      props.onInvalid('The device name can’t be empty.');
-      return;
-    }
-    setName(newName);
-    if (newName !== booth.name) props.onSave(newName);
-  };
-
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') {
-      event.currentTarget.blur();
-    } else if (event.key === 'Escape') {
-      setName(booth.name);
-      // Put the old value back before leaving the box, so nothing is saved.
-      const box = event.currentTarget;
-      setTimeout(() => box.blur());
-    }
-  };
-
-  return (
-    <div className="deviceDetails">
-      <label htmlFor="deviceName">Device Name:</label>
-      <input
-        id="deviceName"
-        className="fieldInput deviceInput"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        onBlur={commit}
-        onKeyDown={onKeyDown}
-      />
-    </div>
-  );
-};
-
-const AddUserDialog = (props: {
-  existing: string[];
-  onCancel: () => void;
-  onAdd: (email: string) => void;
-}) => {
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState('');
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const address = email.trim().toLowerCase();
-    if (!EMAIL.test(address)) {
-      setError('Enter a valid email address.');
-    } else if (props.existing.includes(address)) {
-      setError('That user is already in the list.');
-    } else {
-      props.onAdd(address);
-    }
-  };
-
-  return (
-    <TileDialog title="Add user" onCancel={props.onCancel}>
-      <form className="adminDialogForm" onSubmit={submit} noValidate>
-        <p className="tileDialogText">
-          The user’s folder is created when you add their first device.
-        </p>
-        <label className="tileDialogLabel">
-          Email address
-          <input
-            className="tileDialogInput"
-            type="email"
-            autoFocus
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </label>
-        {error && (
-          <p className="tileDialogError" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="tileDialogButtons">
-          <button
-            type="button"
-            className="button tileDialogButton"
-            onClick={props.onCancel}
-          >
-            Cancel
-          </button>
-          <button type="submit" className="button tileDialogButton">
-            Add user
-          </button>
-        </div>
-      </form>
-    </TileDialog>
-  );
-};
-
-const AddDeviceDialog = (props: {
-  email: string;
-  onCancel: () => void;
-  onAdd: (name: string) => Promise<void>;
-}) => {
-  const [name, setName] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!name.trim()) return setError('Enter a name for the device.');
-    setBusy(true);
-    setError('');
-    try {
-      await props.onAdd(name.trim());
-    } catch (err) {
-      console.error('Could not add the device', err);
-      setError('Couldn’t add the device. Please try again.');
-      setBusy(false);
-    }
-  };
-
-  return (
-    <TileDialog title="Add device" onCancel={props.onCancel}>
-      <form className="adminDialogForm" onSubmit={submit} noValidate>
-        <p className="tileDialogText">For {props.email}.</p>
-        <label className="tileDialogLabel">
-          Device name
-          <input
-            className="tileDialogInput"
-            autoFocus
-            placeholder="e.g. Spray Booth 1"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </label>
-        {error && (
-          <p className="tileDialogError" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="tileDialogButtons">
-          <button
-            type="button"
-            className="button tileDialogButton"
-            onClick={props.onCancel}
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="button tileDialogButton"
-            disabled={busy}
-          >
-            {busy ? 'Adding…' : 'Add device'}
-          </button>
-        </div>
-      </form>
-    </TileDialog>
-  );
-};
-
-/** ADD FIELD: asks for the new field's URI, name and units. Nothing is
- *  saved until Add field is pressed and the values check out. */
-const AddFieldDialog = (props: {
-  device: string;
-  onCancel: () => void;
-  onAdd: (field: BoothField) => Promise<void>;
-}) => {
-  const [draft, setDraft] = useState<FieldDraft>(toDraft());
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  const change = (key: keyof FieldDraft, value: string) =>
-    setDraft((d) => ({ ...d, [key]: value }));
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    const result = fromDraft(draft);
-    if ('error' in result) return setError(result.error);
-    setBusy(true);
-    setError('');
-    try {
-      await props.onAdd(result.field);
-    } catch (err) {
-      console.error('Could not add the field', err);
-      setError('Couldn’t add the field. Please try again.');
-      setBusy(false);
-    }
-  };
-
-  return (
-    <TileDialog title="Add field" onCancel={props.onCancel}>
-      <form className="adminDialogForm" onSubmit={submit} noValidate>
-        <p className="tileDialogText">For {props.device}.</p>
-        <label className="tileDialogLabel">
-          Field URI
-          <input
-            className="tileDialogInput"
-            autoFocus
-            spellCheck={false}
-            placeholder="https://iotguru.cloud/field/…"
-            value={draft.url}
-            onChange={(event) =>
-              change('url', event.target.value.replace(/\s+/g, ''))
-            }
-          />
-        </label>
-        <label className="tileDialogLabel">
-          Field name
-          <input
-            className="tileDialogInput"
-            placeholder="e.g. Temperature"
-            value={draft.label}
-            onChange={(event) => change('label', event.target.value)}
-          />
-        </label>
-        <label className="tileDialogLabel">
-          Field units
-          <input
-            className="tileDialogInput"
-            placeholder="e.g. °C (optional)"
-            value={draft.unit}
-            onChange={(event) => change('unit', event.target.value)}
-          />
-        </label>
-        {error && (
-          <p className="tileDialogError" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="tileDialogButtons">
-          <button
-            type="button"
-            className="button tileDialogButton"
-            onClick={props.onCancel}
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="button tileDialogButton"
-            disabled={busy}
-          >
-            {busy ? 'Adding…' : 'Add field'}
-          </button>
-        </div>
-      </form>
-    </TileDialog>
-  );
-};
-
-const ConfirmDialog = (props: {
-  title: string;
-  text: string;
-  onCancel: () => void;
-  onConfirm: () => void;
-}) => (
-  <TileDialog title={props.title} onCancel={props.onCancel}>
-    <p className="tileDialogText">{props.text}</p>
-    <div className="tileDialogButtons">
-      <button
-        type="button"
-        className="button tileDialogButton"
-        onClick={props.onCancel}
-      >
-        Cancel
-      </button>
-      <button
-        type="button"
-        className="button dangerButton tileDialogButton"
-        onClick={props.onConfirm}
-      >
-        Delete
-      </button>
-    </div>
-  </TileDialog>
-);
 
 export default AdminPage;

@@ -1,7 +1,7 @@
 // The field editor's form values, as typed, and turning them back into a
 // BoothField. Kept apart from the page so the rules are easy to test.
 
-import { BoothField, normaliseUnit } from '../../storage/booths';
+import { BoothField, fieldSlug, normaliseUnit } from '../../storage/booths';
 
 export type FieldDraft = {
   url: string;
@@ -18,9 +18,15 @@ export const toDraft = (field?: BoothField): FieldDraft => ({
 
 const FIELD_URL = /^https:\/\/iotguru\.cloud\/field\/[^/\s]+\/[^/\s]+\/?$/;
 
-/** Checks the form. Returns the field to save, or a message saying what's wrong. */
+/**
+ * Checks the form. Returns the field to save, or a message saying what's
+ * wrong. `others` are the booth's other fields: the name must differ from
+ * theirs, ignoring case, spaces and punctuation, because the client page
+ * finds a field (and its plot settings in the URL) by its name.
+ */
 export const fromDraft = (
-  draft: FieldDraft
+  draft: FieldDraft,
+  others: BoothField[] = []
 ): { field: BoothField } | { error: string } => {
   const url = draft.url.trim();
   const label = draft.label.trim();
@@ -33,6 +39,12 @@ export const fromDraft = (
     };
   }
   if (!label) return { error: 'Field Name is required.' };
+  const clash = others.find((f) => fieldSlug(f.label) === fieldSlug(label));
+  if (clash) {
+    return {
+      error: `This device already has a field called ${clash.label}. Choose a different name.`,
+    };
+  }
 
   return {
     field: {

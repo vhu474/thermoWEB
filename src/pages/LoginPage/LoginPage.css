@@ -1,13 +1,12 @@
-/* Login page, from the Figma page "ThermoFLO IoT" (1000 x 1000 tile on a
-   1920 x 1080 screen; pages use a standard 1000px width).
+/* Login page: a 1000 x 1000 tile (designed on a 1920 x 1080 screen; pages
+   use a standard 1000px width).
 
    Every size is a multiple of --u, one Figma pixel scaled to the screen, so
    the layout keeps the design's proportions at any size:
    - Landscape screens: the tile is as big as fits in the window, up to 70%
      of its width and 92% of its height.
-   - Portrait screens (phones): the two halves stack into one column, 70%
-     of the screen's width, which scrolls inside itself if it's taller than
-     92% of the screen.
+   - Phones, portrait screens and small or zoomed windows: the two halves
+     stack into one column across the screen, and the page scrolls.
 
    Content is centred inside each card with flexbox, and spacing comes from
    `gap` rather than margins/padding where possible. */
@@ -399,21 +398,29 @@
   width: calc(190 * var(--u));
 }
 
-/* ---------- Phones and other portrait screens ---------- */
+/* ---------- Phones, portrait screens, small or zoomed windows ----------
+   The same breakpoint as the signed-in pages (see
+   src/components/PageTile/pageTile.css), plus any portrait screen. The page
+   scrolls (body.css) rather than the tile. */
 
-@media (orientation: portrait) {
-  /* The 500-wide column is 70% of the width, like every tile. */
+@media (orientation: portrait), (max-width: 857px), (max-height: 652px) {
+  /* The 500-wide column fills the width, less body.css's 16px either side,
+     up to 1 design pixel = 1px at the default font size, so text follows
+     browser zoom and the reader's font size. */
   .loginTile {
-    --u: calc(70vw / 500);
+    --u: min((100vw - 32px) / 500, 0.0625rem);
   }
 
   .loginDialogBackdrop {
-    --u: calc(100vw / 545);
+    --u: min((100vw - 32px) / 480, 0.0625rem);
   }
 
   .loginTile {
     width: calc(500 * var(--u));
     height: auto;
+    max-height: none;
+    overflow: visible;
+    margin: auto;
   }
 
   /* Cards grow to fit their stacked content. */

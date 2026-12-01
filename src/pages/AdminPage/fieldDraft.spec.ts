@@ -50,3 +50,22 @@ describe('fromDraft', () => {
     expect('error' in result && result.error).toMatch(message);
   });
 });
+
+describe('fromDraft with the device’s other fields', () => {
+  const others = [{ label: 'Gas Flow', url }];
+
+  it('refuses a name that would share a chart link with another field', () => {
+    for (const label of ['Gas Flow', 'gas-flow', 'GASFLOW']) {
+      expect(fromDraft(draft({ label }), others)).toEqual({
+        error:
+          'This device already has a field called Gas Flow. Choose a different name.',
+      });
+    }
+  });
+
+  it('accepts a different name', () => {
+    expect('field' in fromDraft(draft({ label: 'Humidity' }), others)).toBe(
+      true
+    );
+  });
+});

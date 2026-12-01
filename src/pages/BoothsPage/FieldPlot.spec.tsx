@@ -72,12 +72,7 @@ it('asks for the plot date’s readings', async () => {
   );
 });
 
-const allToday = [
-  '12:24PM55°C',
-  '12:22PM45°C',
-  '12:20PM30°C',
-  '6:00AM20°C',
-];
+const allToday = ['12:24PM55°C', '12:22PM45°C', '12:20PM30°C', '6:00AM20°C'];
 
 /** The chart's window, from its accessible name, e.g. '7:00 AM to 1:00 PM'. */
 const shownRange = (chart: HTMLElement) =>
@@ -86,7 +81,9 @@ const shownRange = (chart: HTMLElement) =>
 it('opens half an hour before the day’s first reading, and lists the whole day newest first', async () => {
   renderPlot();
 
-  expect(screen.getByRole('heading', { name: 'Temperature of Spray Booth 1' })).toBeTruthy();
+  expect(
+    screen.getByRole('heading', { name: 'Temperature of Spray Booth 1' })
+  ).toBeTruthy();
   expect(await screen.findByText('55')).toBeTruthy();
   expect(shownRange(screen.getByRole('img'))).toBe('5:30 AM to 8:30 AM');
   expect(rows()).toEqual(allToday);

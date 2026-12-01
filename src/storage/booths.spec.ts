@@ -1,6 +1,8 @@
 import type { FirebaseStorage, StorageReference } from 'firebase/storage';
 import {
   deleteBooth,
+  fieldSlug,
+  isAccessDenied,
   isStaffEmail,
   listUsers,
   loadBooths,
@@ -162,7 +164,10 @@ describe('listUsers', () => {
 
 describe('saveBooth', () => {
   it('writes the booth, without its id, as JSON in the lowercased folder', async () => {
-    await saveBooth(storage, 'Ana@Example.com', { id: 'b1.json', ...booth('B1') });
+    await saveBooth(storage, 'Ana@Example.com', {
+      id: 'b1.json',
+      ...booth('B1'),
+    });
 
     expect(firebase.uploadString).toHaveBeenCalledWith(
       { fullPath: 'users/ana@example.com/b1.json' },
@@ -206,4 +211,20 @@ describe('normaliseUnit', () => {
       })?.fields[0].unit
     ).toBe('°C');
   });
+});
+
+describe('isAccessDenied', () => {
+  it('is true only for the rules refusing access', () => {
+    expect(isAccessDenied({ code: 'storage/unauthorized' })).toBe(true);
+    expect(isAccessDenied({ code: 'storage/retry-limit-exceeded' })).toBe(
+      false
+    );
+    expect(isAccessDenied(undefined)).toBe(false);
+  });
+});
+
+it('names fields in chart links by letters and digits only', () => {
+  expect(fieldSlug('Gas Flow (m³)')).toBe('gasflowm');
+  expect(fieldSlug('Temp 1')).toBe(fieldSlug('Temp-1'));
+  expect(fieldSlug('°')).toBe('field');
 });
