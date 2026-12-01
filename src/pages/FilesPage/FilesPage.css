@@ -110,13 +110,93 @@
   dominant-baseline: middle;
 }
 
+/* "1 Day Ago, Monday" under the times, centred on the panel from y 436
+   to 461, in Raleway Light 21. */
+.plotDaysAgo {
+  position: absolute;
+  top: calc(436 * var(--u));
+  left: 0;
+  right: 0;
+  height: calc(25 * var(--u));
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(21 * var(--u));
+  font-weight: 300;
+  white-space: nowrap;
+}
+
+/* The day buttons under it, 25 x 25 at (315, 471) and (360, 471), 20 apart
+   and centred. Placed on their own, so they stay put however long the text
+   above is and can be tapped again and again. */
+.plotDayButtons {
+  position: absolute;
+  top: calc(471 * var(--u));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: calc(20 * var(--u));
+}
+
+.plotDayButton {
+  flex: none;
+  width: calc(25 * var(--u));
+  height: calc(25 * var(--u));
+  padding: 0;
+  border: none;
+  background: none;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.plotDayButton svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.plotDayButton rect {
+  fill: none;
+  stroke: currentColor;
+}
+
+/* The triangle's corners rounded by 1, as in Figma. */
+.plotDayButton path {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.plotDayNext svg {
+  transform: scaleX(-1);
+}
+
+.plotDayButton:hover:not(:disabled) rect {
+  fill: #333333;
+}
+
+.plotDayButton:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  border-radius: calc(5 * var(--u));
+}
+
+/* Today has no next day yet. */
+.plotDayButton:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
 /* ---------- Plot Settings and Plot Chart ----------
-   Two 300-wide columns under the chart, at (50, 490) and (350, 490). */
+   Two 300-wide columns under the day buttons, at (50, 510) and (350, 510). */
 
 .plotSettings,
 .plotReadings {
   position: absolute;
-  top: calc(490 * var(--u));
+  top: calc(510 * var(--u));
   width: calc(300 * var(--u));
   font-size: calc(21 * var(--u));
   line-height: calc(30 * var(--u));

@@ -1,4 +1,8 @@
 /* Shared body style imported by every page. Change the background here. */
+/* The page doesn't scroll. Each page's tile fits in the window, at most 70%
+   of its width and 92% of its height, so there's always at least 4% of the
+   window's height above and below it (see --u in pageTile.css and
+   LoginPage.css). */
 html,
 body {
   height: 100%;

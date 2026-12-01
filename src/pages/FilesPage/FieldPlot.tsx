@@ -1,13 +1,13 @@
 // The client page's main panel for one field, from the Figma page
 // "ThermoFLO IoT": the title, the chart, the Plot Settings (kept in the URL,
-// see plotSettings.ts) and the Plot Chart list of the readings in view.
+// see plotSettings.ts) and the Plot Chart list of the plot date's readings.
 // The plot date's readings are fetched from IoT GURU when it opens, and
 // every minute while it's today.
 
 import { KeyboardEvent, useEffect, useState } from 'react';
 import type { Booth, BoothField } from '../../storage/booths';
 import { Reading, loadReadings } from '../../iotguru/measurements';
-import PlotChart, { startOffset, visibleRange } from './PlotChart';
+import PlotChart, { startOffset } from './PlotChart';
 import {
   LABELS,
   PlotSettings,
@@ -16,6 +16,7 @@ import {
   parseSetting,
   readSettings,
   showDate,
+  showDaysAgo,
   showSetting,
   showTime,
   toDateParam,
@@ -78,7 +79,23 @@ const useReadings = (
   return state.day === start ? state.readings : { kind: 'loading' };
 };
 
-const settingRows: SettingKey[] = ['width', 'color', 'ymin', 'ymax', 'grid'];
+/** The same time of day, some days later (or earlier), in local time. */
+const shiftDay = (time: number, days: number) => {
+  const date = new Date(time);
+  date.setDate(date.getDate() + days);
+  return date.getTime();
+};
+
+/** The day buttons' outlined square with a left-pointing triangle, as in
+ *  Figma. The next-day button flips it with CSS. */
+const DayArrow = () => (
+  <svg viewBox="0 0 25 25" aria-hidden="true">
+    <rect x="0.5" y="0.5" width="24" height="24" rx="4.5" />
+    <path d="M5.5 12.5 L18.5 5 L18.5 20 Z" />
+  </svg>
+);
+
+const settingRows: SettingKey[] =['width', 'color', 'ymin', 'ymax', 'grid'];
 
 const FieldPlot = (props: {
   booth: Booth;
@@ -106,8 +123,9 @@ const FieldPlot = (props: {
     setOffset(startOffset(day, readings, now()));
   }
 
-  const { from, to } = visibleRange(offset, day.start);
-  const inView = readings.filter((r) => r.time >= from && r.time <= to).reverse();
+  // The Plot Chart list has the whole day, newest first, wherever the
+  // chart's window is.
+  const newestFirst = [...readings].reverse();
 
   const changeDate = (value: string) => {
     const next = new URLSearchParams(params);
@@ -142,6 +160,30 @@ const FieldPlot = (props: {
           onOffsetChange={setOffset}
           message={message}
         />
+      </div>
+
+      {/* "1 Day Ago, Monday", with buttons to the day before and after
+          under it. */}
+      <p className="plotDaysAgo">{showDaysAgo(day.start, now())}</p>
+      <div className="plotDayButtons">
+        <button
+          type="button"
+          className="plotDayButton"
+          aria-label="Previous day"
+          onClick={() => changeDate(toDateParam(shiftDay(day.start, -1)))}
+        >
+          <DayArrow />
+        </button>
+        <button
+          type="button"
+          className="plotDayButton plotDayNext"
+          aria-label="Next day"
+          // No readings in the future, as with the date picker's max.
+          disabled={day.end > now()}
+          onClick={() => changeDate(toDateParam(shiftDay(day.start, 1)))}
+        >
+          <DayArrow />
+        </button>
       </div>
 
       <section className="plotSettings" aria-label="Plot settings">
@@ -183,7 +225,7 @@ const FieldPlot = (props: {
       <section className="plotReadings" aria-label="Plot chart">
         <h2 className="plotHeading">Plot Chart</h2>
         <ol className="plotReadingList">
-          {inView.map((reading) => {
+          {newestFirst.map((reading) => {
             const { clock, period } = showTime(reading.time);
             return (
               <li key={reading.time} className="plotReading">

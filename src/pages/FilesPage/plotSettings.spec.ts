@@ -6,6 +6,7 @@ import {
   parseSetting,
   readSettings,
   showDate,
+  showDaysAgo,
   showTime,
   toDateParam,
   writeSetting,
@@ -122,6 +123,20 @@ describe('the plot date', () => {
 
   it('shows as in the design', () => {
     expect(showDate(now)).toBe('30/NOV/2026');
+  });
+
+  it('says how many days ago it was, with the day of the week', () => {
+    expect(showDaysAgo(at(0), now)).toBe('Today, Monday');
+    expect(showDaysAgo(new Date(2026, 10, 29).getTime(), now)).toBe(
+      '1 Day Ago, Sunday'
+    );
+    expect(showDaysAgo(new Date(2026, 10, 2).getTime(), now)).toBe(
+      '28 Days Ago, Monday'
+    );
+    // Just after midnight it's already the next day.
+    expect(showDaysAgo(at(0), new Date(2026, 11, 1, 0, 1).getTime())).toBe(
+      '1 Day Ago, Monday'
+    );
   });
 });
 

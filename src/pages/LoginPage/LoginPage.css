@@ -3,21 +3,22 @@
 
    Every size is a multiple of --u, one Figma pixel scaled to the screen, so
    the layout keeps the design's proportions at any size:
-   - Landscape screens: the tile is as big as fits in the window, keeping
-     the design's 1080-high frame (so ~880px tall in a 1080p browser) and up
-     to about 92% of the width. Narrow windows, such as split screen, get a
-     wider tile rather than a fixed share of a 1920-wide screen.
-   - Portrait screens (phones): the two halves stack into one column about
-     92% of the screen's width.
-   The tile scrolls if it's ever taller than the window.
+   - Landscape screens: the tile is as big as fits in the window, up to 70%
+     of its width and 92% of its height.
+   - Portrait screens (phones): the two halves stack into one column, 70%
+     of the screen's width, which scrolls inside itself if it's taller than
+     92% of the screen.
 
    Content is centred inside each card with flexbox, and spacing comes from
    `gap` rather than margins/padding where possible. */
 
-.loginTile,
+/* The 1000 x 1000 tile is as big as fits in the window, up to 70% of its
+   width and 92% of its height (leaving 4% above and below). */
+.loginTile {
+  --u: min(70vw / 1000, 92vh / 1000);
+}
+
 .loginDialogBackdrop {
-  /* Fit the 1000-wide tile (plus side room: 1000/1087 = 92% of the width)
-     and the design's 1080-high frame inside the window. */
   --u: min(100vw / 1087, 100vh / 1080);
 }
 
@@ -25,9 +26,10 @@
 .loginTile {
   width: calc(1000 * var(--u));
   height: calc(1000 * var(--u));
-  max-height: 100dvh;
+  /* The page doesn't scroll; on a phone the stacked tile scrolls inside
+     itself instead, without a visible scroll bar. */
+  max-height: 92vh;
   overflow-y: auto;
-  /* Still scrolls, but without a visible scroll bar. */
   scrollbar-width: none;
   display: flex;
   flex-direction: column;
@@ -400,9 +402,11 @@
 /* ---------- Phones and other portrait screens ---------- */
 
 @media (orientation: portrait) {
-  /* The 500-wide column fills 500/545 = about 92% of the width, which keeps
-     it above the 75% minimum with a little breathing room at the sides. */
-  .loginTile,
+  /* The 500-wide column is 70% of the width, like every tile. */
+  .loginTile {
+    --u: calc(70vw / 500);
+  }
+
   .loginDialogBackdrop {
     --u: calc(100vw / 545);
   }

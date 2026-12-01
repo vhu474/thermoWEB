@@ -191,6 +191,25 @@ export const showDate = (time: number) => {
   return `${String(date.getDate()).padStart(2, '0')}/${month}/${date.getFullYear()}`;
 };
 
+/** How long ago the plot date was, with its day of the week, in the
+ *  browser's time zone: 'Today, Tuesday', '1 Day Ago, Monday',
+ *  '2 Days Ago, Sunday'. Counted in calendar days, not 24-hour spans. */
+export const showDaysAgo = (time: number, now = Date.now()) => {
+  const day = new Date(time);
+  const today = new Date(now);
+  // UTC dates of the local calendar days, so a daylight-saving change in
+  // between doesn't make a day 23 or 25 hours long.
+  const days = Math.round(
+    (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) -
+      Date.UTC(day.getFullYear(), day.getMonth(), day.getDate())) /
+      (24 * 60 * 60 * 1000)
+  );
+  const weekday = day.toLocaleString('en', { weekday: 'long' });
+  const ago =
+    days === 0 ? 'Today' : days === 1 ? '1 Day Ago' : `${days} Days Ago`;
+  return `${ago}, ${weekday}`;
+};
+
 /** A time in the browser's own time zone, split as the design shows it,
  *  e.g. { clock: '12:20', period: 'PM' }. */
 export const showTime = (time: number) => {

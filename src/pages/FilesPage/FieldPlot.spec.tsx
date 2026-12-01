@@ -72,16 +72,28 @@ it('asks for the plot date’s readings', async () => {
   );
 });
 
-it('shows today’s last 6 hours, newest reading first', async () => {
+const allToday = [
+  '12:24PM55°C',
+  '12:22PM45°C',
+  '12:20PM30°C',
+  '6:00AM20°C',
+];
+
+/** The chart's window, from its accessible name, e.g. '7:00 AM to 1:00 PM'. */
+const shownRange = (chart: HTMLElement) =>
+  chart.getAttribute('aria-label')?.match(/from (.+?)\./)?.[1];
+
+it('opens half an hour before the day’s first reading, and lists the whole day newest first', async () => {
   renderPlot();
 
   expect(screen.getByRole('heading', { name: 'Temperature of Spray Booth 1' })).toBeTruthy();
   expect(await screen.findByText('55')).toBeTruthy();
-  expect(rows()).toEqual(['12:24PM55°C', '12:22PM45°C', '12:20PM30°C']);
+  expect(shownRange(screen.getByRole('img'))).toBe('5:30 AM to 8:30 AM');
+  expect(rows()).toEqual(allToday);
   expect(screen.getByText('30/NOV/2026')).toBeTruthy();
 });
 
-it('drags back to earlier in the day', async () => {
+it('drags back to earlier in the day, still listing the whole day', async () => {
   renderPlot();
   const chart = await screen.findByRole('img');
   await screen.findByText('55');
@@ -91,7 +103,9 @@ it('drags back to earlier in the day', async () => {
   fireEvent.pointerMove(chart, { clientX: 250, pointerId: 1 });
   fireEvent.pointerUp(chart, { clientX: 250, pointerId: 1 });
 
-  expect(rows()).toEqual(['6:00AM20°C']);
+  // 150 at 100 per half hour: 45 minutes earlier.
+  expect(shownRange(chart)).toBe('4:45 AM to 7:45 AM');
+  expect(rows()).toEqual(allToday);
 });
 
 it('moves with the arrow keys', async () => {
@@ -99,14 +113,14 @@ it('moves with the arrow keys', async () => {
   const chart = await screen.findByRole('img');
   await screen.findByText('55');
 
-  // Each press moves half an hour: 7:00-1:00 back to 5:30-11:30.
+  // Each press moves half an hour: 5:30-8:30 back to 4:00-7:00.
   for (let i = 0; i < 3; i++) fireEvent.keyDown(chart, { key: 'ArrowLeft' });
-  expect(rows()).toEqual(['6:00AM20°C']);
-  // Midnight to 6 AM, which ends on the 6:00 reading.
+  expect(shownRange(chart)).toBe('4:00 AM to 7:00 AM');
   fireEvent.keyDown(chart, { key: 'Home' });
-  expect(rows()).toEqual(['6:00AM20°C']);
+  expect(shownRange(chart)).toBe('12:00 AM to 3:00 AM');
   fireEvent.keyDown(chart, { key: 'End' });
-  expect(rows()).toEqual([]);
+  expect(shownRange(chart)).toBe('9:00 PM to 12:00 AM');
+  expect(rows()).toEqual(allToday);
 });
 
 it('shows the plot date from the URL', async () => {
@@ -145,19 +159,57 @@ it('saves a new plot date to the URL, leaving today out', () => {
   expect(onParamsChange.mock.calls[1][0].has('date')).toBe(false);
 });
 
+it('says how long ago the plot date was', () => {
+  renderPlot();
+  expect(screen.getByText('Today, Monday')).toBeTruthy();
+});
+
+it('steps a day back and forward with the buttons beside it', () => {
+  const onParamsChange = vi.fn();
+  const { rerender } = renderPlot('', onParamsChange);
+  const next = () => screen.getByRole('button', { name: 'Next day' });
+
+  // Today has no next day.
+  expect((next() as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: 'Previous day' }));
+  expect(onParamsChange.mock.calls[0][0].get('date')).toBe('2026-11-29');
+
+  rerender(
+    <FieldPlot
+      booth={booth}
+      field={field}
+      params={new URLSearchParams('date=2026-11-29')}
+      onParamsChange={onParamsChange}
+      now={now}
+    />
+  );
+  expect(screen.getByText('1 Day Ago, Sunday')).toBeTruthy();
+  // Back to today, which is left out of the URL.
+  fireEvent.click(next());
+  expect(onParamsChange.mock.calls[1][0].has('date')).toBe(false);
+});
+
 describe('the window', () => {
   const day = { start: at(0), end: at(0, 0, 31) };
 
-  it('ends at the hour after now, today', () => {
-    // 1:00 PM is 1300 along, so the window is 700 to 1300 (7 AM to 1 PM).
-    expect(startOffset(day, [], at(13))).toBe(700);
-    expect(startOffset(day, [], at(12, 10))).toBe(700);
+  // 200 per hour from midnight, so 9:30 AM is at 1900.
+  it('starts half an hour before the day’s first reading', () => {
+    const readings = [
+      { time: at(9, 30), value: 1 },
+      { time: at(15), value: 2 },
+    ];
+    expect(startOffset(day, readings, at(16))).toBe(1800);
+    expect(startOffset(day, readings, at(12, 0, 31))).toBe(1800);
   });
 
-  it('ends at the hour after the last reading on another day', () => {
-    expect(
-      startOffset(day, [{ time: at(9, 30), value: 1 }], at(12, 0, 31))
-    ).toBe(400);
+  it('starts at midnight when the first reading is before 12:30 AM', () => {
+    expect(startOffset(day, [{ time: at(0, 10), value: 1 }], at(13))).toBe(0);
+  });
+
+  it('ends at the half hour after now, today without readings', () => {
+    // 1:00 PM is at 2600, so the window is 2000 to 2600 (10 AM to 1 PM).
+    expect(startOffset(day, [], at(13))).toBe(2000);
+    expect(startOffset(day, [], at(12, 10))).toBe(1900);
   });
 
   it('starts at midnight on a past day without readings', () => {
@@ -166,6 +218,6 @@ describe('the window', () => {
 
   it('stays within the day', () => {
     expect(clampOffset(-500, day)).toBe(0);
-    expect(clampOffset(99999, day)).toBe(2400 - 600);
+    expect(clampOffset(99999, day)).toBe(4800 - 600);
   });
 });

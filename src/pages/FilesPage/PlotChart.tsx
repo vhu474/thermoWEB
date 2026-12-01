@@ -1,23 +1,25 @@
 // The chart, from the Figma page "ThermoFLO IoT": a 600-wide window onto one
-// day of readings at 100 per hour, so it shows 6 hours; drag it (mouse or
-// touch), scroll sideways, or use the arrow keys to see earlier or later in
-// the day. Times are in the browser's time zone.
+// day of readings at 100 per half hour, so it shows 3 hours; drag it (mouse
+// or touch), scroll sideways, or use the arrow keys to see earlier or later
+// in the day. Times are in the browser's time zone.
 //
 // It's drawn in the main panel's own design units (the SVG's viewBox), so it
 // scales with the tile like everything else. In those units:
 // - the grid lines run from x 22 to 652, at y 100 (the top) to 400 (the
 //   bottom), with their values in the 22-52 strip on the left;
-// - the window of hours runs from x 52 to 652, with each hour's line from
-//   y 100 to 400 and its time centred below, around y 415.
+// - the window of time runs from x 52 to 652, with a line every half hour
+//   from y 100 to 400 and its time centred below, around y 415.
 
 import { KeyboardEvent, PointerEvent, useEffect, useRef } from 'react';
 import type { Reading } from '../../iotguru/measurements';
 import { PlotSettings, gridValues, showTime } from './plotSettings';
 
-/** Width of the window of hours: 6 hours. */
+/** Width of the window of time: 3 hours. */
 export const VIEW_WIDTH = 600;
 /** Pixels per hour. */
-export const HOUR_WIDTH = 100;
+export const HOUR_WIDTH = 200;
+/** A time line every half hour, 100 apart. */
+const TICK_WIDTH = HOUR_WIDTH / 2;
 
 // Where things sit in the panel (see above).
 const GRID_LEFT = 22;
@@ -41,6 +43,7 @@ const UNIT_GAP = 1;
 const VIEW_BOX = { x: 0, y: 70, width: 700, height: 370 };
 
 const HOUR = 3600 * 1000;
+const TICK = HOUR / 2;
 /** Dots on each reading until they'd crowd each other. */
 const MAX_DOTS = 300;
 
@@ -59,20 +62,24 @@ export const clampOffset = (
     Math.max(0, timeToX(day.end, day.start) - VIEW_WIDTH)
   );
 
-/** Where the window starts when a day opens, ending on a whole hour: today
- *  at the hour after now, another day at the hour after its last reading,
- *  or at midnight on a day without any. */
+/** Where the window starts when a day opens: half an hour before the day's
+ *  first reading (or at midnight, if that's earlier). Without readings,
+ *  today ends at the half hour after now, and another day starts at
+ *  midnight. */
 export const startOffset = (
   day: { start: number; end: number },
   readings: Reading[],
   now: number
 ) => {
+  const first = readings[0]?.time;
+  if (first !== undefined) {
+    return clampOffset(timeToX(first, day.start) - TICK_WIDTH, day);
+  }
   const today = now >= day.start && now < day.end;
-  const last = readings[readings.length - 1]?.time;
-  if (!today && last === undefined) return 0;
-  const anchor = timeToX(today ? now : (last as number), day.start);
-  const endHour = Math.ceil(anchor / HOUR_WIDTH) * HOUR_WIDTH;
-  return clampOffset(endHour - VIEW_WIDTH, day);
+  if (!today) return 0;
+  const endTick =
+    Math.ceil(timeToX(now, day.start) / TICK_WIDTH) * TICK_WIDTH;
+  return clampOffset(endTick - VIEW_WIDTH, day);
 };
 
 /** The times at the window's left and right edges. */
@@ -155,7 +162,7 @@ const PlotChart = (props: {
   };
 
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
-    const step = { ArrowLeft: -HOUR_WIDTH / 2, ArrowRight: HOUR_WIDTH / 2 }[
+    const step = { ArrowLeft: -TICK_WIDTH, ArrowRight: TICK_WIDTH }[
       event.key
     ];
     if (step !== undefined) move(offset + step);
@@ -170,13 +177,13 @@ const PlotChart = (props: {
     PLOT_BOTTOM - ((value - ymin) / (ymax - ymin)) * (PLOT_BOTTOM - PLOT_TOP);
   const x = (time: number) => PLOT_LEFT + timeToX(time, day.start) - offset;
 
-  // The hours in the window. (Within a hair, so rounding doesn't drop the
-  // lines on the window's edges.)
-  const hours: number[] = [];
-  for (let h = Math.max(0, Math.floor(offset / HOUR_WIDTH)); ; h++) {
-    const time = day.start + h * HOUR;
+  // The half hours in the window. (Within a hair, so rounding doesn't drop
+  // the lines on the window's edges.)
+  const ticks: number[] = [];
+  for (let i = Math.max(0, Math.floor(offset / TICK_WIDTH)); ; i++) {
+    const time = day.start + i * TICK;
     if (time > day.end || x(time) > PLOT_RIGHT + 0.01) break;
-    if (x(time) >= PLOT_LEFT - 0.01) hours.push(time);
+    if (x(time) >= PLOT_LEFT - 0.01) ticks.push(time);
   }
 
   const points = readings.map((r) => [x(r.time), y(r.value)] as const);
@@ -242,8 +249,8 @@ const PlotChart = (props: {
         </g>
       ))}
 
-      {/* Each hour: a line in the window and its time below. */}
-      {hours.map((time) => {
+      {/* Each half hour: a line in the window and its time below. */}
+      {ticks.map((time) => {
         const { clock, period } = showTime(time);
         const px = x(time);
         const midnight = time === day.start || time === day.end;

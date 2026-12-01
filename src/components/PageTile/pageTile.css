@@ -3,13 +3,13 @@
 
    Every size is a multiple of --u, one Figma pixel scaled to the screen, the
    same way as the login page: the tile is as big as fits in the window, up to
-   about 92% of the width and the design's 1080-high frame.
+   70% of its width and 92% of its height (leaving 4% above and below).
 
    Layout: a 150-high header across the top, then three columns:
    150 | 150 | main panel (700). */
 
 .pageTile {
-  --u: min(100vw / 1087, 100vh / 1080);
+  --u: min(70vw / 1000, 92vh / 1000);
   width: calc(1000 * var(--u));
   height: calc(1000 * var(--u));
   display: grid;
