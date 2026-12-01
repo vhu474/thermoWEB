@@ -1,7 +1,10 @@
-# ThermoFLO IoT
+# ThermoFLO IoT — Industrial Equipment Monitoring
 
-A web platform for monitoring devices. Customers sign in and see live charts of their
-devices' measurements; ThermoFLO staff manage which devices and fields each customer has.
+A customer-facing IoT monitoring platform developed for ThermoFLO Spray Booth Systems.
+
+The platform connects telemetry from industrial equipment to a central web application.
+Customers monitor their equipment remotely; ThermoFLO staff manage customer access, devices and
+measurement channels.
 
 **Live site:** [thermoweb-d52d3.web.app](https://thermoweb-d52d3.web.app/)
 
@@ -15,6 +18,8 @@ devices' measurements; ThermoFLO staff manage which devices and fields each cust
 
 ## Contents
 
+- [Key capabilities](#key-capabilities)
+- [Architecture](#architecture)
 - [Background](#background)
 - [Features](#features)
 - [How it works](#how-it-works)
@@ -28,14 +33,30 @@ devices' measurements; ThermoFLO staff manage which devices and fields each cust
 
 ---
 
+## Key capabilities
+
+- Passwordless email-link and Google sign-in
+- Customer-specific equipment access, enforced by Storage security rules
+- Live and historical measurement charts, drawn with a custom SVG layer
+- Interactive charts with configurable scales and navigation by day
+- Administration of customers, devices and sensor fields, with validation on every edit
+- Responsive layouts for desktop and mobile
+- Automated testing, continuous integration and deployment
+
+## Architecture
+
+Built with React, TypeScript, Firebase and IoT GURU, with a custom SVG visualisation layer and
+automated deployment through GitHub Actions.
+
+---
+
 ## Background
 
 ### Purpose
 
-ThermoFLO IoT is a web platform for viewing operating metrics from client equipment, used to
-forecast and evaluate performance. Each machine's HMI publishes its telemetry to IoT GURU, and
-the platform reads it from there and charts it for each client, showing only the devices
-ThermoFLO staff have assigned to them.
+Customers use the platform to forecast and evaluate the performance of their equipment. Each
+machine's HMI publishes its telemetry to IoT GURU, and the platform reads it from there and
+charts it for each customer, showing only the devices ThermoFLO staff have assigned to them.
 
 ### Constraints
 
@@ -77,15 +98,23 @@ their free usage limits.
 **Client page (`/devices`)**
 
 - The customer's devices, and a tab for each device's sensor fields.
-- A live chart of the selected field for one day, refreshed every minute while it's today.
-  Drag, scroll sideways or use the arrow keys to move along the day; step to the day before
-  or after, or pick a date.
-- The line breaks where a device was offline instead of drawing across the gap.
-- The chart adapts to its size on screen: labels never drop below 11 px (fewer are drawn when
-  space is tight), and the line width is in real pixels, as the settings say.
-- Chart settings (Y scale, grid lines, line width and colour, date) are kept in the URL, so
-  a bookmark reopens the same chart. A mistyped link still shows a chart with defaults.
+- A chart of the selected field for one day, refreshed every minute while it's today. Step to
+  the day before or after, or pick a date.
 - A list of the day's measurements, newest first.
+
+**The chart**
+
+Drawn with a custom SVG layer rather than a charting library. It supports:
+
+- Dragging with a mouse or touch, horizontal scrolling, and keyboard navigation (arrow keys,
+  Home, End) along the day.
+- Axis labels sized for the chart's size on screen: never below 11 px, with fewer drawn when
+  space is tight.
+- A configurable Y-axis range and number of grid lines, and line width (in real pixels) and
+  colour.
+- Breaks in the line where measurements are missing, rather than a line across the gap.
+- Settings persisted in the URL, so a bookmark reopens the same chart. A mistyped link falls
+  back to the defaults.
 
 **Admin page (`/admin`, staff only)**
 
@@ -102,7 +131,7 @@ their free usage limits.
   `rem`, so text follows browser zoom and the reader's font-size setting. The columns of
   tabs (devices, fields, users) become rows. The switch happens below 857 × 652, where the
   tile's text would drop under about 11 px (see `src/components/PageTile/pageTile.css`).
-- The chart sizes its own labels for the screen, as above.
+- The chart sizes its own labels for the screen (see "The chart" above).
 
 Old addresses (`/FilesPage`, `/AdminPage`) redirect to the new ones, keeping any chart
 settings in the link.
