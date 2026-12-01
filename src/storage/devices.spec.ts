@@ -1,15 +1,15 @@
 import type { FirebaseStorage, StorageReference } from 'firebase/storage';
 import {
-  deleteBooth,
+  deleteDevice,
   fieldSlug,
   isAccessDenied,
   isStaffEmail,
   listUsers,
-  loadBooths,
+  loadDevices,
   normaliseUnit,
-  parseBooth,
-  saveBooth,
-} from './booths';
+  parseDevice,
+  saveDevice,
+} from './devices';
 
 const firebase = vi.hoisted(() => ({
   ref: vi.fn(),
@@ -27,7 +27,7 @@ const item = (name: string) =>
 const bytes = (value: unknown) =>
   new TextEncoder().encode(JSON.stringify(value)).buffer;
 
-const booth = (name: string) => ({
+const device = (name: string) => ({
   name,
   fields: [
     {
@@ -46,45 +46,45 @@ beforeEach(() => {
   }));
 });
 
-describe('loadBooths', () => {
-  it('reads every SBI file in the lowercased email folder, sorted by name', async () => {
+describe('loadDevices', () => {
+  it('reads every device file in the lowercased email folder, sorted by name', async () => {
     firebase.listAll.mockResolvedValue({
       items: [item('b10.json'), item('b2.json')],
     });
     firebase.getBytes.mockImplementation(async (file: StorageReference) =>
-      bytes(booth(file.name === 'b2.json' ? 'Booth 2' : 'Booth 10'))
+      bytes(device(file.name === 'b2.json' ? 'Device 2' : 'Device 10'))
     );
 
-    const booths = await loadBooths(storage, 'Ana@Example.com');
+    const devices = await loadDevices(storage, 'Ana@Example.com');
 
     expect(firebase.ref).toHaveBeenCalledWith(storage, 'users/ana@example.com');
-    expect(booths.map((b) => [b.id, b.name])).toEqual([
-      ['b2.json', 'Booth 2'],
-      ['b10.json', 'Booth 10'],
+    expect(devices.map((b) => [b.id, b.name])).toEqual([
+      ['b2.json', 'Device 2'],
+      ['b10.json', 'Device 10'],
     ]);
-    expect(booths[0].fields).toEqual(booth('x').fields);
+    expect(devices[0].fields).toEqual(device('x').fields);
   });
 
-  it('skips files that are not valid SBI JSON', async () => {
+  it('skips files that are not valid device JSON', async () => {
     firebase.listAll.mockResolvedValue({
       items: [item('good.json'), item('bad.json'), item('notes.txt')],
     });
     firebase.getBytes.mockImplementation(async (file: StorageReference) =>
       file.name === 'good.json'
-        ? bytes(booth('Good'))
+        ? bytes(device('Good'))
         : new TextEncoder().encode('{ not json').buffer
     );
 
-    const booths = await loadBooths(storage, 'ana@example.com');
+    const devices = await loadDevices(storage, 'ana@example.com');
 
-    expect(booths.map((b) => b.name)).toEqual(['Good']);
+    expect(devices.map((b) => b.name)).toEqual(['Good']);
     expect(firebase.getBytes).toHaveBeenCalledTimes(2); // not notes.txt
   });
 
-  it('has no booths when the folder does not exist yet', async () => {
+  it('has no devices when the folder does not exist yet', async () => {
     firebase.listAll.mockResolvedValue({ items: [] });
 
-    expect(await loadBooths(storage, 'ana@example.com')).toEqual([]);
+    expect(await loadDevices(storage, 'ana@example.com')).toEqual([]);
   });
 
   it('passes on access errors', async () => {
@@ -92,16 +92,16 @@ describe('loadBooths', () => {
     firebase.listAll.mockResolvedValue({ items: [item('b.json')] });
     firebase.getBytes.mockRejectedValue(denied);
 
-    await expect(loadBooths(storage, 'ana@example.com')).rejects.toBe(denied);
+    await expect(loadDevices(storage, 'ana@example.com')).rejects.toBe(denied);
   });
 });
 
-describe('parseBooth', () => {
+describe('parseDevice', () => {
   it('needs a name and fields list', () => {
-    expect(parseBooth('a.json', { fields: [] })).toBeNull();
-    expect(parseBooth('a.json', { name: 'A' })).toBeNull();
-    expect(parseBooth('a.json', null)).toBeNull();
-    expect(parseBooth('a.json', { name: 'A', fields: [] })).toEqual({
+    expect(parseDevice('a.json', { fields: [] })).toBeNull();
+    expect(parseDevice('a.json', { name: 'A' })).toBeNull();
+    expect(parseDevice('a.json', null)).toBeNull();
+    expect(parseDevice('a.json', { name: 'A', fields: [] })).toEqual({
       id: 'a.json',
       name: 'A',
       fields: [],
@@ -109,7 +109,7 @@ describe('parseBooth', () => {
   });
 
   it('drops fields without a label or URL, and keeps the unit optional', () => {
-    const parsed = parseBooth('a.json', {
+    const parsed = parseDevice('a.json', {
       name: 'A',
       fields: [{ label: 'Gas', url: 'https://x' }, { label: 'No URL' }, 5],
     });
@@ -132,7 +132,7 @@ describe('isStaffEmail', () => {
 
 describe('old chart settings', () => {
   it('ignores chart settings left in older files', () => {
-    const parsed = parseBooth('a.json', {
+    const parsed = parseDevice('a.json', {
       name: 'A',
       fields: [
         {
@@ -162,25 +162,25 @@ describe('listUsers', () => {
   });
 });
 
-describe('saveBooth', () => {
-  it('writes the booth, without its id, as JSON in the lowercased folder', async () => {
-    await saveBooth(storage, 'Ana@Example.com', {
+describe('saveDevice', () => {
+  it('writes the device, without its id, as JSON in the lowercased folder', async () => {
+    await saveDevice(storage, 'Ana@Example.com', {
       id: 'b1.json',
-      ...booth('B1'),
+      ...device('B1'),
     });
 
     expect(firebase.uploadString).toHaveBeenCalledWith(
       { fullPath: 'users/ana@example.com/b1.json' },
-      JSON.stringify(booth('B1'), null, 2),
+      JSON.stringify(device('B1'), null, 2),
       'raw',
       { contentType: 'application/json' }
     );
   });
 });
 
-describe('deleteBooth', () => {
-  it('deletes the booth file', async () => {
-    await deleteBooth(storage, 'Ana@Example.com', 'b1.json');
+describe('deleteDevice', () => {
+  it('deletes the device file', async () => {
+    await deleteDevice(storage, 'Ana@Example.com', 'b1.json');
 
     expect(firebase.deleteObject).toHaveBeenCalledWith({
       fullPath: 'users/ana@example.com/b1.json',
@@ -205,7 +205,7 @@ describe('normaliseUnit', () => {
 
   it('is applied to units read from a file', () => {
     expect(
-      parseBooth('a.json', {
+      parseDevice('a.json', {
         name: 'A',
         fields: [{ label: 'T', url: 'https://x', unit: 'C' }],
       })?.fields[0].unit

@@ -1,7 +1,7 @@
 // The field editor's form values, as typed, and turning them back into a
-// BoothField. Kept apart from the page so the rules are easy to test.
+// DeviceField. Kept apart from the page so the rules are easy to test.
 
-import { BoothField, fieldSlug, normaliseUnit } from '../../storage/booths';
+import { DeviceField, fieldSlug, normaliseUnit } from '../../storage/devices';
 
 export type FieldDraft = {
   url: string;
@@ -10,7 +10,7 @@ export type FieldDraft = {
 };
 
 /** The form for an existing field, or an empty one for a new field. */
-export const toDraft = (field?: BoothField): FieldDraft => ({
+export const toDraft = (field?: DeviceField): FieldDraft => ({
   url: field?.url ?? '',
   label: field?.label ?? '',
   unit: field?.unit ?? '',
@@ -20,14 +20,14 @@ const FIELD_URL = /^https:\/\/iotguru\.cloud\/field\/[^/\s]+\/[^/\s]+\/?$/;
 
 /**
  * Checks the form. Returns the field to save, or a message saying what's
- * wrong. `others` are the booth's other fields: the name must differ from
+ * wrong. `others` are the device's other fields: the name must differ from
  * theirs, ignoring case, spaces and punctuation, because the client page
  * finds a field (and its plot settings in the URL) by its name.
  */
 export const fromDraft = (
   draft: FieldDraft,
-  others: BoothField[] = []
-): { field: BoothField } | { error: string } => {
+  others: DeviceField[] = []
+): { field: DeviceField } | { error: string } => {
   const url = draft.url.trim();
   const label = draft.label.trim();
   const unit = normaliseUnit(draft.unit);

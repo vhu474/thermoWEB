@@ -1,7 +1,7 @@
 // The device's name on the admin page, editable in place.
 
 import { KeyboardEvent, useEffect, useState } from 'react';
-import type { Booth } from '../../storage/booths';
+import type { Device } from '../../storage/devices';
 
 /**
  * The device's name, editable in place to fix a typo. A change is saved when
@@ -9,32 +9,32 @@ import type { Booth } from '../../storage/booths';
  * saved.
  */
 export const DeviceDetails = (props: {
-  booth: Booth;
+  device: Device;
   onSave: (name: string) => void;
   onInvalid: (message: string) => void;
 }) => {
-  const { booth } = props;
-  const [name, setName] = useState(booth.name);
+  const { device } = props;
+  const [name, setName] = useState(device.name);
 
   // Show the saved name again whenever it changes.
-  useEffect(() => setName(booth.name), [booth.name]);
+  useEffect(() => setName(device.name), [device.name]);
 
   const commit = () => {
     const newName = name.trim();
     if (!newName) {
-      setName(booth.name);
+      setName(device.name);
       props.onInvalid('The device name can’t be empty.');
       return;
     }
     setName(newName);
-    if (newName !== booth.name) props.onSave(newName);
+    if (newName !== device.name) props.onSave(newName);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
       event.currentTarget.blur();
     } else if (event.key === 'Escape') {
-      setName(booth.name);
+      setName(device.name);
       // Put the old value back before leaving the box, so nothing is saved.
       const box = event.currentTarget;
       setTimeout(() => box.blur());

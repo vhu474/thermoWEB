@@ -4,7 +4,7 @@
 // every minute while it's today.
 
 import { KeyboardEvent, useEffect, useState } from 'react';
-import type { Booth, BoothField } from '../../storage/booths';
+import type { Device, DeviceField } from '../../storage/devices';
 import PlotChart, { startOffset } from './PlotChart';
 import { useReadings } from './useReadings';
 import {
@@ -41,14 +41,14 @@ const DayArrow = () => (
 const settingRows: SettingKey[] = ['width', 'color', 'ymin', 'ymax', 'grid'];
 
 const FieldPlot = (props: {
-  booth: Booth;
-  field: BoothField;
+  device: Device;
+  field: DeviceField;
   params: URLSearchParams;
   onParamsChange: (params: URLSearchParams) => void;
   /** For tests: the current time. */
   now?: () => number;
 }) => {
-  const { booth, field, params, onParamsChange } = props;
+  const { device, field, params, onParamsChange } = props;
   const now = props.now ?? Date.now;
   const settings = readSettings(params, field.label);
   const day = dayRange(params.get('date'), now());
@@ -90,7 +90,7 @@ const FieldPlot = (props: {
   return (
     <div className="fieldPlot">
       <h1 className="plotTitle">
-        {field.label} of {booth.name}
+        {field.label} of {device.name}
       </h1>
 
       <div className="plotChartBox">

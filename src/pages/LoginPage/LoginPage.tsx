@@ -14,7 +14,7 @@ import {
   reportAuthError,
   signInWithGoogle,
 } from '../../auth/signIn';
-import { isStaffEmail } from '../../storage/booths';
+import { isStaffEmail } from '../../storage/devices';
 import logo from '../../assets/login/logo.svg';
 import mailIcon from '../../assets/login/mail.svg';
 import googleIcon from '../../assets/login/google.svg';
@@ -92,8 +92,8 @@ const LoginPage = ({ auth }: { auth: Auth }) => {
           return;
         }
 
-        // Staff go to the admin page, customers to their booths.
-        navigate(isStaffEmail(user.email) ? '/admin' : '/booths');
+        // Staff go to the admin page, customers to their devices.
+        navigate(isStaffEmail(user.email) ? '/admin' : '/devices');
       }),
     [auth, navigate]
   );

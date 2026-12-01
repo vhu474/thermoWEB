@@ -3,7 +3,7 @@
 
 import { FormEvent, useState } from 'react';
 import TileDialog from '../../components/PageTile/TileDialog';
-import type { BoothField } from '../../storage/booths';
+import type { DeviceField } from '../../storage/devices';
 import { FieldDraft, fromDraft, toDraft } from './fieldDraft';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -98,7 +98,7 @@ export const AddDeviceDialog = (props: {
           <input
             className="tileDialogInput"
             autoFocus
-            placeholder="e.g. Spray Booth 1"
+            placeholder="e.g. Device 1"
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
@@ -134,9 +134,9 @@ export const AddDeviceDialog = (props: {
 export const AddFieldDialog = (props: {
   device: string;
   /** The device's fields, so the new one's name doesn't clash. */
-  fields: BoothField[];
+  fields: DeviceField[];
   onCancel: () => void;
-  onAdd: (field: BoothField) => Promise<void>;
+  onAdd: (field: DeviceField) => Promise<void>;
 }) => {
   const [draft, setDraft] = useState<FieldDraft>(toDraft());
   const [error, setError] = useState('');

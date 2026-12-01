@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import AdminPage from '../pages/AdminPage/AdminPage';
-import BoothsPage from '../pages/BoothsPage/BoothsPage';
+import DevicesPage from '../pages/DevicesPage/DevicesPage';
 import LoginPage from '../pages/LoginPage/LoginPage';
 import { auth, storage } from '../firebase';
 
@@ -15,8 +15,8 @@ const App = () => (
   <Routes>
     <Route path="/" element={<LoginPage auth={auth} />} />
     <Route
-      path="/booths"
-      element={<BoothsPage auth={auth} storage={storage} />}
+      path="/devices"
+      element={<DevicesPage auth={auth} storage={storage} />}
     />
     <Route
       path="/admin"
@@ -24,7 +24,8 @@ const App = () => (
     />
 
     {/* Addresses used before the pages were renamed. */}
-    <Route path="/FilesPage" element={<Moved to="/booths" />} />
+    <Route path="/FilesPage" element={<Moved to="/devices" />} />
+    <Route path="/booths" element={<Moved to="/devices" />} />
     <Route path="/AdminPage" element={<Moved to="/admin" />} />
 
     {/* Anything else goes to sign-in rather than a blank page. */}

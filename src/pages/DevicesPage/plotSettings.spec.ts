@@ -76,11 +76,11 @@ describe('parseSetting', () => {
 });
 
 it('writes a setting without the colour’s #', () => {
-  const params = new URLSearchParams('booth=b1.json');
+  const params = new URLSearchParams('device=b1.json');
   expect(writeSetting(params, 'Gas Flow', 'color', '#ABCDEF').toString()).toBe(
-    'booth=b1.json&gasflow.color=ABCDEF'
+    'device=b1.json&gasflow.color=ABCDEF'
   );
-  expect(params.toString()).toBe('booth=b1.json');
+  expect(params.toString()).toBe('device=b1.json');
 });
 
 it('spaces the default 5 grid lines from 0 to 100 as 0, 25, 50, 75, 100', () => {

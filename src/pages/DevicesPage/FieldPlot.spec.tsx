@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import type { Booth } from '../../storage/booths';
+import type { Device } from '../../storage/devices';
 import FieldPlot from './FieldPlot';
 import { clampOffset, startOffset } from './PlotChart';
 
@@ -27,12 +27,12 @@ const at = (h: number, m = 0, day = 30) =>
   new Date(2026, 10, day, h, m).getTime();
 const now = () => at(13);
 const field = { label: 'Temperature', url: 'https://x', unit: '°C' };
-const booth: Booth = { id: 'b1.json', name: 'Spray Booth 1', fields: [field] };
+const device: Device = { id: 'b1.json', name: 'Device 1', fields: [field] };
 
 const renderPlot = (query = '', onParamsChange = vi.fn()) =>
   render(
     <FieldPlot
-      booth={booth}
+      device={device}
       field={field}
       params={new URLSearchParams(query)}
       onParamsChange={onParamsChange}
@@ -82,7 +82,7 @@ it('opens half an hour before the day’s first reading, and lists the whole day
   renderPlot();
 
   expect(
-    screen.getByRole('heading', { name: 'Temperature of Spray Booth 1' })
+    screen.getByRole('heading', { name: 'Temperature of Device 1' })
   ).toBeTruthy();
   expect(await screen.findByText('55')).toBeTruthy();
   expect(shownRange(screen.getByRole('img'))).toBe('5:30 AM to 8:30 AM');
@@ -173,7 +173,7 @@ it('steps a day back and forward with the buttons beside it', () => {
 
   rerender(
     <FieldPlot
-      booth={booth}
+      device={device}
       field={field}
       params={new URLSearchParams('date=2026-11-29')}
       onParamsChange={onParamsChange}

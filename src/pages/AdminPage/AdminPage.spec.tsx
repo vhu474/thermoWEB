@@ -8,24 +8,24 @@ import {
 import { MemoryRouter } from 'react-router-dom';
 import type { Auth } from 'firebase/auth';
 import type { FirebaseStorage } from 'firebase/storage';
-import type { Booth } from '../../storage/booths';
+import type { Device } from '../../storage/devices';
 import AdminPage from './AdminPage';
 
 const mocks = vi.hoisted(() => ({
   listUsers: vi.fn(),
-  loadBooths: vi.fn(),
-  saveBooth: vi.fn(),
-  deleteBooth: vi.fn(),
+  loadDevices: vi.fn(),
+  saveDevice: vi.fn(),
+  deleteDevice: vi.fn(),
   useAuthState: vi.fn(),
 }));
 
-vi.mock('../../storage/booths', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../storage/booths')>()),
+vi.mock('../../storage/devices', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../storage/devices')>()),
   listUsers: mocks.listUsers,
-  loadBooths: mocks.loadBooths,
-  saveBooth: mocks.saveBooth,
-  deleteBooth: mocks.deleteBooth,
-  newBoothId: () => 'device-new.json',
+  loadDevices: mocks.loadDevices,
+  saveDevice: mocks.saveDevice,
+  deleteDevice: mocks.deleteDevice,
+  newDeviceId: () => 'device-new.json',
 }));
 
 vi.mock('react-firebase-hooks/auth', () => ({
@@ -41,9 +41,9 @@ const auth = {} as Auth;
 const storage = {} as FirebaseStorage;
 const url = 'https://iotguru.cloud/field/pChrcEl7tBGUUJ2w6joR8Q/temperature';
 
-const booth = (): Booth => ({
+const device = (): Device => ({
   id: 'b1.json',
-  name: 'Spray Booth 1',
+  name: 'Device 1',
   fields: [{ label: 'Temperature', url, unit: '°C' }],
 });
 
@@ -70,17 +70,17 @@ beforeEach(() => {
     false,
   ]);
   mocks.listUsers.mockResolvedValue(['ana@example.com', 'bob@example.com']);
-  mocks.loadBooths.mockImplementation(async (_s, email: string) =>
-    email === 'ana@example.com' ? [booth()] : []
+  mocks.loadDevices.mockImplementation(async (_s, email: string) =>
+    email === 'ana@example.com' ? [device()] : []
   );
-  mocks.saveBooth.mockResolvedValue(undefined);
-  mocks.deleteBooth.mockResolvedValue(undefined);
+  mocks.saveDevice.mockResolvedValue(undefined);
+  mocks.deleteDevice.mockResolvedValue(undefined);
 });
 
 it('shows users, the first user’s devices and the field settings', async () => {
   renderPage();
 
-  expect(await screen.findByDisplayValue('Spray Booth 1')).toBeTruthy();
+  expect(await screen.findByDisplayValue('Device 1')).toBeTruthy();
   expect(screen.getByText(/Welcome/).textContent).toBe(
     'Welcome, AdministratorVishnu Hu'
   );
@@ -89,12 +89,12 @@ it('shows users, the first user’s devices and the field settings', async () =>
     'bob@example.com',
     'ADD USER',
   ]);
-  expect(tabs('Devices')).toEqual(['Spray Booth 1', 'ADD DEVICE']);
+  expect(tabs('Devices')).toEqual(['Device 1', 'ADD DEVICE']);
   expect(tabs('Fields')).toEqual(['Temperature', 'ADD FIELD']);
   const editor = within(
     screen.getByRole('region', { name: 'Device and field settings' })
   );
-  expect(input('Device Name:').value).toBe('Spray Booth 1');
+  expect(input('Device Name:').value).toBe('Device 1');
   expect(editor.getByRole('button', { name: 'Delete device' })).toBeTruthy();
   expect(input('Field URI:').value).toBe(url);
   expect(input('Field Units:').value).toBe('°C');
@@ -111,9 +111,9 @@ it('saves an edited field on leaving the box, with no Save button', async () => 
   fireEvent.blur(unit);
 
   expect(await screen.findByText('Field saved.')).toBeTruthy();
-  expect(mocks.saveBooth).toHaveBeenCalledWith(storage, 'ana@example.com', {
-    ...booth(),
-    fields: [{ ...booth().fields[0], unit: '°F' }],
+  expect(mocks.saveDevice).toHaveBeenCalledWith(storage, 'ana@example.com', {
+    ...device(),
+    fields: [{ ...device().fields[0], unit: '°F' }],
   });
 });
 
@@ -125,7 +125,7 @@ it('shows what is wrong instead of saving a bad field', async () => {
   fireEvent.blur(uri);
 
   expect(screen.getByRole('alert').textContent).toMatch(/Field URI/);
-  expect(mocks.saveBooth).not.toHaveBeenCalled();
+  expect(mocks.saveDevice).not.toHaveBeenCalled();
   // What was typed stays, so it can be fixed.
   expect(input('Field URI:').value).toBe('notalink');
 });
@@ -135,7 +135,7 @@ it('does not save when a box is left unchanged', async () => {
 
   fireEvent.blur(await screen.findByLabelText('Field Name:'));
 
-  expect(mocks.saveBooth).not.toHaveBeenCalled();
+  expect(mocks.saveDevice).not.toHaveBeenCalled();
 });
 
 it('saves with Enter and undoes with Escape', async () => {
@@ -146,7 +146,7 @@ it('saves with Enter and undoes with Escape', async () => {
   fireEvent.keyDown(name, { key: 'Escape' });
   await waitFor(() => expect(input('Field Name:').value).toBe('Temperature'));
   fireEvent.blur(name);
-  expect(mocks.saveBooth).not.toHaveBeenCalled();
+  expect(mocks.saveDevice).not.toHaveBeenCalled();
 
   fireEvent.change(name, { target: { value: 'Cabin Temp' } });
   fireEvent.keyDown(name, { key: 'Enter' });
@@ -158,7 +158,7 @@ it('saves with Enter and undoes with Escape', async () => {
 
 it('keeps an edit to one box when another box finishes saving', async () => {
   let finish: () => void = () => undefined;
-  mocks.saveBooth.mockImplementationOnce(
+  mocks.saveDevice.mockImplementationOnce(
     () => new Promise<void>((resolve) => (finish = resolve))
   );
   renderPage();
@@ -167,7 +167,7 @@ it('keeps an edit to one box when another box finishes saving', async () => {
   fireEvent.change(unit, { target: { value: '°F' } });
   fireEvent.blur(unit);
   fireEvent.change(input('Field Name:'), { target: { value: 'Cabin' } });
-  await waitFor(() => expect(mocks.saveBooth).toHaveBeenCalled());
+  await waitFor(() => expect(mocks.saveDevice).toHaveBeenCalled());
   finish();
 
   expect(await screen.findByText('Field saved.')).toBeTruthy();
@@ -196,10 +196,10 @@ it('adds a field from the pop-up and opens it', async () => {
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(input('Field Name:').value).toBe('Gas');
   expect(input('Field Units:').value).toBe('ppm');
-  expect(mocks.saveBooth).toHaveBeenCalledWith(storage, 'ana@example.com', {
-    ...booth(),
+  expect(mocks.saveDevice).toHaveBeenCalledWith(storage, 'ana@example.com', {
+    ...device(),
     fields: [
-      ...booth().fields,
+      ...device().fields,
       {
         label: 'Gas',
         url: 'https://iotguru.cloud/field/pChrcEl7tBGUUJ2w6joR8Q/gas',
@@ -220,7 +220,7 @@ it('explains a bad field in the pop-up instead of adding it', async () => {
   fireEvent.click(dialog.getByRole('button', { name: 'Add field' }));
 
   expect(dialog.getByRole('alert').textContent).toMatch(/Field URI/);
-  expect(mocks.saveBooth).not.toHaveBeenCalled();
+  expect(mocks.saveDevice).not.toHaveBeenCalled();
 
   fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
   expect(screen.queryByRole('dialog')).toBeNull();
@@ -237,7 +237,7 @@ it('does not add a field when leaving a box for ADD FIELD', async () => {
   );
 
   expect(tabs('Fields')).toEqual(['Temperature', 'ADD FIELD']);
-  expect(mocks.saveBooth).not.toHaveBeenCalled();
+  expect(mocks.saveDevice).not.toHaveBeenCalled();
 });
 
 it('deletes a field after confirming', async () => {
@@ -249,8 +249,8 @@ it('deletes a field after confirming', async () => {
   );
 
   await waitFor(() => expect(tabs('Fields')).toEqual(['ADD FIELD']));
-  expect(mocks.saveBooth).toHaveBeenCalledWith(storage, 'ana@example.com', {
-    ...booth(),
+  expect(mocks.saveDevice).toHaveBeenCalledWith(storage, 'ana@example.com', {
+    ...device(),
     fields: [],
   });
 });
@@ -261,21 +261,17 @@ it('adds a device named in the pop-up', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'ADD DEVICE' }));
   const dialog = within(screen.getByRole('dialog'));
   fireEvent.change(dialog.getByLabelText('Device name'), {
-    target: { value: ' Spray Booth 2 ' },
+    target: { value: ' Device 2 ' },
   });
   fireEvent.click(dialog.getByRole('button', { name: 'Add device' }));
 
-  expect(await screen.findByDisplayValue('Spray Booth 2')).toBeTruthy();
-  expect(mocks.saveBooth).toHaveBeenCalledWith(storage, 'ana@example.com', {
+  expect(await screen.findByDisplayValue('Device 2')).toBeTruthy();
+  expect(mocks.saveDevice).toHaveBeenCalledWith(storage, 'ana@example.com', {
     id: 'device-new.json',
-    name: 'Spray Booth 2',
+    name: 'Device 2',
     fields: [],
   });
-  expect(tabs('Devices')).toEqual([
-    'Spray Booth 1',
-    'Spray Booth 2',
-    'ADD DEVICE',
-  ]);
+  expect(tabs('Devices')).toEqual(['Device 1', 'Device 2', 'ADD DEVICE']);
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
@@ -288,7 +284,7 @@ it('asks for a name before adding a device', async () => {
   expect(dialog.getByRole('alert').textContent).toBe(
     'Enter a name for the device.'
   );
-  expect(mocks.saveBooth).not.toHaveBeenCalled();
+  expect(mocks.saveDevice).not.toHaveBeenCalled();
 });
 
 it('deletes a device after confirming, keeping the user listed', async () => {
@@ -300,7 +296,7 @@ it('deletes a device after confirming, keeping the user listed', async () => {
   );
 
   expect(await screen.findByText(/No devices yet/)).toBeTruthy();
-  expect(mocks.deleteBooth).toHaveBeenCalledWith(
+  expect(mocks.deleteDevice).toHaveBeenCalledWith(
     storage,
     'ana@example.com',
     'b1.json'
@@ -329,7 +325,7 @@ it('adds a user, lowercased, and opens them', async () => {
     'cara@example.com',
     'ADD USER',
   ]);
-  expect(mocks.loadBooths).toHaveBeenLastCalledWith(
+  expect(mocks.loadDevices).toHaveBeenLastCalledWith(
     storage,
     'cara@example.com'
   );
@@ -349,14 +345,18 @@ it('saves a corrected device name when leaving the box', async () => {
   renderPage();
 
   const name = await screen.findByLabelText('Device Name:');
-  fireEvent.change(name, { target: { value: ' Spray Booth One ' } });
+  fireEvent.change(name, { target: { value: ' Device One ' } });
   fireEvent.blur(name);
   expect(await screen.findByText('Device saved.')).toBeTruthy();
-  expect(mocks.saveBooth).toHaveBeenLastCalledWith(storage, 'ana@example.com', {
-    ...booth(),
-    name: 'Spray Booth One',
-  });
-  expect(tabs('Devices')).toEqual(['Spray Booth One', 'ADD DEVICE']);
+  expect(mocks.saveDevice).toHaveBeenLastCalledWith(
+    storage,
+    'ana@example.com',
+    {
+      ...device(),
+      name: 'Device One',
+    }
+  );
+  expect(tabs('Devices')).toEqual(['Device One', 'ADD DEVICE']);
 });
 
 it('does not save an empty device name, and puts the old one back', async () => {
@@ -369,8 +369,8 @@ it('does not save an empty device name, and puts the old one back', async () => 
   expect(screen.getByRole('alert').textContent).toBe(
     'The device name can’t be empty.'
   );
-  expect(input('Device Name:').value).toBe('Spray Booth 1');
-  expect(mocks.saveBooth).not.toHaveBeenCalled();
+  expect(input('Device Name:').value).toBe('Device 1');
+  expect(mocks.saveDevice).not.toHaveBeenCalled();
 });
 
 it('does not save when nothing changed', async () => {
@@ -378,5 +378,5 @@ it('does not save when nothing changed', async () => {
 
   fireEvent.blur(await screen.findByLabelText('Device Name:'));
 
-  expect(mocks.saveBooth).not.toHaveBeenCalled();
+  expect(mocks.saveDevice).not.toHaveBeenCalled();
 });

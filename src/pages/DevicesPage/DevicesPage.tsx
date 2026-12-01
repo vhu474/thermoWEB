@@ -1,10 +1,10 @@
-// The client page (/booths): a 1000 x 1000 tile.
+// The client page (/devices): a 1000 x 1000 tile.
 // - Header: the user's photo, their role and first name, and SIGN OUT.
-// - Column 1: the user's spray booths. Column 2: the selected booth's fields.
+// - Column 1: the user's devices. Column 2: the selected device's fields.
 // - Main panel: the selected field's chart, plot settings and readings
 //   (FieldPlot.tsx).
-// Booths come from the user's SBI files in /users/{email}/ (src/storage/booths.ts).
-// The open booth and field, and the chart settings, are kept in the URL
+// Devices come from the user's device files in /users/{email}/ (src/storage/devices.ts).
+// The open device and field, and the chart settings, are kept in the URL
 // (plotSettings.ts), so a bookmark opens the same chart.
 
 import { ReactNode, useEffect, useState } from 'react';
@@ -14,23 +14,23 @@ import { FirebaseStorage } from 'firebase/storage';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import '../../styles/body.css';
 import '../../components/PageTile/pageTile.css';
-import './BoothsPage.css';
+import './DevicesPage.css';
 import PageHeader from '../../components/PageTile/PageHeader';
 import {
-  Booth,
+  Device,
   isAccessDenied,
   isStaffEmail,
-  loadBooths,
-} from '../../storage/booths';
+  loadDevices,
+} from '../../storage/devices';
 import FieldPlot from './FieldPlot';
 
 type Status =
   | { kind: 'loading' }
-  | { kind: 'ready'; booths: Booth[] }
+  | { kind: 'ready'; devices: Device[] }
   | { kind: 'denied' }
   | { kind: 'error' };
 
-const BoothsPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
+const DevicesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   const navigate = useNavigate();
   const [user] = useAuthState(props.auth);
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
@@ -45,23 +45,23 @@ const BoothsPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
     [props.auth, navigate]
   );
 
-  // Load the booths once signed in, and again on retry.
+  // Load the devices once signed in, and again on retry.
   const email = user?.email;
   useEffect(() => {
     if (!email) return;
     let current = true;
     setStatus({ kind: 'loading' });
-    loadBooths(props.storage, email)
-      .then((booths) => {
+    loadDevices(props.storage, email)
+      .then((devices) => {
         if (!current) return;
-        setStatus({ kind: 'ready', booths });
+        setStatus({ kind: 'ready', devices });
       })
       .catch((error) => {
         if (!current) return;
         if (isAccessDenied(error)) {
           setStatus({ kind: 'denied' });
         } else {
-          console.error('Could not load spray booths', error);
+          console.error('Could not load devices', error);
           setStatus({ kind: 'error' });
         }
       });
@@ -70,20 +70,23 @@ const BoothsPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
     };
   }, [email, props.storage, attempt]);
 
-  // The booth and field named in the URL, or else the first of each.
-  const booths = status.kind === 'ready' ? status.booths : [];
-  const booth = booths.find((b) => b.id === params.get('booth')) ?? booths[0];
+  // The device and field named in the URL, or else the first of each.
+  const devices = status.kind === 'ready' ? status.devices : [];
+  // Links from before the rename say ?booth= rather than ?device=.
+  const wanted = params.get('device') ?? params.get('booth');
+  const device = devices.find((b) => b.id === wanted) ?? devices[0];
   const field =
-    booth?.fields.find((f) => f.label === params.get('field')) ??
-    booth?.fields[0];
+    device?.fields.find((f) => f.label === params.get('field')) ??
+    device?.fields[0];
 
   // Settings changes replace the URL rather than adding to the history.
   const changeParams = (next: URLSearchParams) =>
     setParams(next, { replace: true });
 
-  const open = (boothId: string, fieldLabel?: string) => {
+  const open = (deviceId: string, fieldLabel?: string) => {
     const next = new URLSearchParams(params);
-    next.set('booth', boothId);
+    next.set('device', deviceId);
+    next.delete('booth');
     if (fieldLabel) next.set('field', fieldLabel);
     else next.delete('field');
     changeParams(next);
@@ -103,13 +106,13 @@ const BoothsPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
         onSignOut={() => signOut(props.auth)}
       />
 
-      <nav className="tabColumn tabColumnFirst" aria-label="Spray booths">
-        {booths.map((b) => (
+      <nav className="tabColumn tabColumnFirst" aria-label="Devices">
+        {devices.map((b) => (
           <button
             key={b.id}
             type="button"
-            className="tabButton boothTab"
-            aria-pressed={b.id === booth?.id}
+            className="tabButton deviceTab"
+            aria-pressed={b.id === device?.id}
             onClick={() => open(b.id)}
           >
             {b.name}
@@ -118,27 +121,27 @@ const BoothsPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
       </nav>
 
       <nav className="tabColumn tabColumnSecond" aria-label="Fields">
-        {booth?.fields.map((f, index) => (
+        {device?.fields.map((f, index) => (
           <button
             key={`${index}:${f.label}`}
             type="button"
             className="tabButton"
             aria-pressed={f === field}
-            onClick={() => open(booth.id, f.label)}
+            onClick={() => open(device.id, f.label)}
           >
             {f.label}
           </button>
         ))}
       </nav>
 
-      <main className="boothsMain">
-        {status.kind === 'loading' && message('Loading spray booths…')}
+      <main className="devicesMain">
+        {status.kind === 'loading' && message('Loading devices…')}
         {status.kind === 'denied' &&
-          message('Your account doesn’t have access to its spray booths.')}
+          message('Your account doesn’t have access to its devices.')}
         {status.kind === 'error' &&
           message(
             <>
-              Couldn’t load your spray booths.{' '}
+              Couldn’t load your devices.{' '}
               <button
                 type="button"
                 className="linkButton"
@@ -149,15 +152,15 @@ const BoothsPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
             </>
           )}
         {status.kind === 'ready' &&
-          !booths.length &&
-          message('No spray booths assigned yet.')}
-        {booth &&
-          !booth.fields.length &&
-          message('This booth has no fields yet.')}
-        {booth && field && (
+          !devices.length &&
+          message('No devices assigned yet.')}
+        {device &&
+          !device.fields.length &&
+          message('This device has no fields yet.')}
+        {device && field && (
           <FieldPlot
-            key={`${booth.id}:${field.label}`}
-            booth={booth}
+            key={`${device.id}:${field.label}`}
+            device={device}
             field={field}
             params={params}
             onParamsChange={changeParams}
@@ -168,4 +171,4 @@ const BoothsPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   );
 };
 
-export default BoothsPage;
+export default DevicesPage;

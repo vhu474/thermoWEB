@@ -2,15 +2,15 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import type { Auth } from 'firebase/auth';
 import type { FirebaseStorage } from 'firebase/storage';
-import type { Booth } from '../../storage/booths';
-import BoothsPage from './BoothsPage';
+import type { Device } from '../../storage/devices';
+import DevicesPage from './DevicesPage';
 import {
   displayName,
   sharpPhotoURL,
 } from '../../components/PageTile/PageHeader';
 
 const mocks = vi.hoisted(() => ({
-  loadBooths: vi.fn(),
+  loadDevices: vi.fn(),
   useAuthState: vi.fn(),
   signOut: vi.fn(),
   loadReadings: vi.fn(),
@@ -21,9 +21,9 @@ vi.mock('../../iotguru/measurements', async (importOriginal) => ({
   loadReadings: mocks.loadReadings,
 }));
 
-vi.mock('../../storage/booths', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../storage/booths')>()),
-  loadBooths: mocks.loadBooths,
+vi.mock('../../storage/devices', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../storage/devices')>()),
+  loadDevices: mocks.loadDevices,
 }));
 
 vi.mock('react-firebase-hooks/auth', () => ({
@@ -39,13 +39,13 @@ const auth = {} as Auth;
 const storage = {} as FirebaseStorage;
 
 const field = (label: string) => ({ label, url: `https://x/${label}` });
-const booths: Booth[] = [
+const devices: Device[] = [
   {
     id: 'b1.json',
-    name: 'Spray Booth 1',
+    name: 'Device 1',
     fields: [field('Temperature'), field('Gas')],
   },
-  { id: 'b2.json', name: 'Spray Booth 2', fields: [field('Fan')] },
+  { id: 'b2.json', name: 'Device 2', fields: [field('Fan')] },
 ];
 
 /** Shows the page's current URL query, for checking what's saved in it. */
@@ -57,8 +57,8 @@ const search = () =>
 
 const renderPage = (query = '') =>
   render(
-    <MemoryRouter initialEntries={[`/booths${query}`]}>
-      <BoothsPage auth={auth} storage={storage} />
+    <MemoryRouter initialEntries={[`/devices${query}`]}>
+      <DevicesPage auth={auth} storage={storage} />
       <Search />
     </MemoryRouter>
   );
@@ -82,18 +82,16 @@ beforeEach(() => {
   mocks.loadReadings.mockResolvedValue([]);
 });
 
-it('shows the client and their booths, with the first booth and field open', async () => {
-  mocks.loadBooths.mockResolvedValue(booths);
+it('shows the client and their devices, with the first device and field open', async () => {
+  mocks.loadDevices.mockResolvedValue(devices);
   renderPage();
 
-  expect(
-    await screen.findByRole('button', { name: 'Spray Booth 2' })
-  ).toBeTruthy();
-  expect(mocks.loadBooths).toHaveBeenCalledWith(storage, 'Ana@Example.com');
+  expect(await screen.findByRole('button', { name: 'Device 2' })).toBeTruthy();
+  expect(mocks.loadDevices).toHaveBeenCalledWith(storage, 'Ana@Example.com');
   expect(screen.getByText(/Welcome/).textContent).toBe(
     'Welcome, ClientAna Smith'
   );
-  expect(pressed('Spray booths')).toEqual(['Spray Booth 1']);
+  expect(pressed('Devices')).toEqual(['Device 1']);
   expect(tabs('Fields').map((tab) => tab.textContent)).toEqual([
     'Temperature',
     'Gas',
@@ -101,41 +99,53 @@ it('shows the client and their booths, with the first booth and field open', asy
   expect(pressed('Fields')).toEqual(['Temperature']);
 });
 
-it('switches field, and switching booth opens its first field', async () => {
-  mocks.loadBooths.mockResolvedValue(booths);
+it('switches field, and switching device opens its first field', async () => {
+  mocks.loadDevices.mockResolvedValue(devices);
   renderPage();
 
   fireEvent.click(await screen.findByRole('button', { name: 'Gas' }));
   expect(pressed('Fields')).toEqual(['Gas']);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Spray Booth 2' }));
-  expect(pressed('Spray booths')).toEqual(['Spray Booth 2']);
+  fireEvent.click(screen.getByRole('button', { name: 'Device 2' }));
+  expect(pressed('Devices')).toEqual(['Device 2']);
   expect(tabs('Fields').map((tab) => tab.textContent)).toEqual(['Fan']);
   expect(pressed('Fields')).toEqual(['Fan']);
 });
 
-it('opens the booth and field named in the URL, and keeps clicks in it', async () => {
-  mocks.loadBooths.mockResolvedValue(booths);
-  renderPage('?booth=b1.json&field=Gas');
+it('opens the device and field named in the URL, and keeps clicks in it', async () => {
+  mocks.loadDevices.mockResolvedValue(devices);
+  renderPage('?device=b1.json&field=Gas');
 
   expect(
-    await screen.findByRole('heading', { name: 'Gas of Spray Booth 1' })
+    await screen.findByRole('heading', { name: 'Gas of Device 1' })
   ).toBeTruthy();
   expect(pressed('Fields')).toEqual(['Gas']);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Spray Booth 2' }));
-  expect(search().get('booth')).toBe('b2.json');
+  fireEvent.click(screen.getByRole('button', { name: 'Device 2' }));
+  expect(search().get('device')).toBe('b2.json');
   expect(search().has('field')).toBe(false);
+  expect(screen.getByRole('heading', { name: 'Fan of Device 2' })).toBeTruthy();
+});
+
+it('still opens the device in links from before the rename (?booth=)', async () => {
+  mocks.loadDevices.mockResolvedValue(devices);
+  renderPage('?booth=b2.json');
+
   expect(
-    screen.getByRole('heading', { name: 'Fan of Spray Booth 2' })
+    await screen.findByRole('heading', { name: 'Fan of Device 2' })
   ).toBeTruthy();
+
+  // Choosing a device writes the new name and drops the old one.
+  fireEvent.click(screen.getByRole('button', { name: 'Device 1' }));
+  expect(search().get('device')).toBe('b1.json');
+  expect(search().has('booth')).toBe(false);
 });
 
 it('fetches the open field’s readings', async () => {
-  mocks.loadBooths.mockResolvedValue(booths);
+  mocks.loadDevices.mockResolvedValue(devices);
   renderPage();
 
-  await screen.findByRole('heading', { name: 'Temperature of Spray Booth 1' });
+  await screen.findByRole('heading', { name: 'Temperature of Device 1' });
   expect(mocks.loadReadings).toHaveBeenCalledWith(
     'https://x/Temperature',
     expect.objectContaining({ start: expect.any(Number) }),
@@ -144,7 +154,7 @@ it('fetches the open field’s readings', async () => {
 });
 
 it('reads the plot settings from the URL and saves changes to it', async () => {
-  mocks.loadBooths.mockResolvedValue(booths);
+  mocks.loadDevices.mockResolvedValue(devices);
   renderPage('?temperature.ymax=120&temperature.width=3');
 
   const width = (await screen.findByLabelText(
@@ -173,7 +183,7 @@ it('labels staff accounts as admin', async () => {
   mocks.useAuthState.mockReturnValue([
     { uid: 'v', email: 'vishnu@thermoflo.co.nz', displayName: null },
   ]);
-  mocks.loadBooths.mockResolvedValue([]);
+  mocks.loadDevices.mockResolvedValue([]);
   renderPage();
 
   expect((await screen.findByText(/Welcome/)).textContent).toBe(
@@ -181,29 +191,27 @@ it('labels staff accounts as admin', async () => {
   );
 });
 
-it('says so when no booths are assigned', async () => {
-  mocks.loadBooths.mockResolvedValue([]);
+it('says so when no devices are assigned', async () => {
+  mocks.loadDevices.mockResolvedValue([]);
   renderPage();
 
-  expect(await screen.findByText('No spray booths assigned yet.')).toBeTruthy();
+  expect(await screen.findByText('No devices assigned yet.')).toBeTruthy();
 });
 
 it('offers a retry when loading fails', async () => {
-  mocks.loadBooths
+  mocks.loadDevices
     .mockRejectedValueOnce(new Error('offline'))
-    .mockResolvedValueOnce(booths);
+    .mockResolvedValueOnce(devices);
   renderPage();
 
   fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
 
-  expect(
-    await screen.findByRole('button', { name: 'Spray Booth 1' })
-  ).toBeTruthy();
-  expect(mocks.loadBooths).toHaveBeenCalledTimes(2);
+  expect(await screen.findByRole('button', { name: 'Device 1' })).toBeTruthy();
+  expect(mocks.loadDevices).toHaveBeenCalledTimes(2);
 });
 
 it('signs out', async () => {
-  mocks.loadBooths.mockResolvedValue([]);
+  mocks.loadDevices.mockResolvedValue([]);
   renderPage();
 
   fireEvent.click(screen.getByRole('button', { name: 'SIGN OUT' }));
@@ -211,11 +219,11 @@ it('signs out', async () => {
   expect(mocks.signOut).toHaveBeenCalledWith(auth);
 });
 
-it('waits for the sign-in to load before loading booths', () => {
+it('waits for the sign-in to load before loading devices', () => {
   mocks.useAuthState.mockReturnValue([null]);
   renderPage();
 
-  expect(mocks.loadBooths).not.toHaveBeenCalled();
+  expect(mocks.loadDevices).not.toHaveBeenCalled();
 });
 
 describe('displayName', () => {

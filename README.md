@@ -1,7 +1,7 @@
 # ThermoFLO IoT
 
-A web platform for monitoring spray booths. Customers sign in and see live charts of their
-booths' sensor readings; ThermoFLO staff manage which booths and sensors each customer has.
+A web platform for monitoring devices. Customers sign in and see live charts of their
+devices' measurements; ThermoFLO staff manage which devices and fields each customer has.
 
 **Live site:** [thermoweb-d52d3.web.app](https://thermoweb-d52d3.web.app/)
 
@@ -36,9 +36,9 @@ booths' sensor readings; ThermoFLO staff manage which booths and sensors each cu
 - Plain-English messages for common sign-in failures (expired link, blocked pop-up, daily email
   quota reached, …).
 
-**Client page (`/booths`)**
+**Client page (`/devices`)**
 
-- The customer's spray booths, and a tab for each booth's sensor fields.
+- The customer's devices, and a tab for each device's sensor fields.
 - A live chart of the selected field for one day, refreshed every minute while it's today.
   Drag, scroll sideways or use the arrow keys to move along the day; step to the day before
   or after, or pick a date.
@@ -47,11 +47,11 @@ booths' sensor readings; ThermoFLO staff manage which booths and sensors each cu
   space is tight), and the line width is in real pixels, as the settings say.
 - Chart settings (Y scale, grid lines, line width and colour, date) are kept in the URL, so
   a bookmark reopens the same chart. A mistyped link still shows a chart with defaults.
-- A list of the day's readings, newest first.
+- A list of the day's measurements, newest first.
 
 **Admin page (`/admin`, staff only)**
 
-- Every customer and their devices (booths). Add users, add and rename devices, and add,
+- Every customer and their devices. Add users, add and rename devices, and add,
   edit and delete fields.
 - Edits save when you leave a box or press Enter; Escape undoes. Invalid values (a bad IoT
   GURU URL, a duplicate field name, …) are explained instead of saved.
@@ -61,8 +61,8 @@ booths' sensor readings; ThermoFLO staff manage which booths and sensors each cu
 
 - Large windows show the design's 1000 × 1000 tile, scaled to fit, with no text under 11 px.
 - Phones, small windows and zoomed-in pages switch to a single scrolling column sized in
-  `rem`, so text follows browser zoom and the reader's font-size setting. The booth, field,
-  user and device columns become rows of tabs. The switch happens below 857 × 652, where the
+  `rem`, so text follows browser zoom and the reader's font-size setting. The columns of
+  tabs (devices, fields, users) become rows. The switch happens below 857 × 652, where the
   tile's text would drop under about 11 px (see `src/components/PageTile/pageTile.css`).
 - The chart sizes its own labels for the screen, as above.
 
@@ -76,21 +76,22 @@ settings in the link.
 ```
 Browser ──sign in──▶ Firebase Auth
    │
-   ├──list + read /users/{email}/*.json──▶ Firebase Storage   (booth definitions)
+   ├──list + read /users/{email}/*.json──▶ Firebase Storage   (device definitions)
    │                                        └─ storage.rules decide who can read/write
    │
-   └──GET /measurement/loadByEpoch/…──────▶ IoT GURU API      (raw sensor readings)
+   └──GET /measurement/loadByEpoch/…──────▶ IoT GURU API      (measurements)
 ```
 
 - **No backend of our own.** Everything runs in the browser against Firebase and IoT GURU.
-- **Booths are JSON files** in Firebase Storage, one per booth, in a folder per user:
-  `/users/{email}/{booth}.json`. See [docs/requirements.md](docs/requirements.md) for the
-  format.
+- **Data model:** a user has devices; a device has a name and fields; a field has a name,
+  a unit and measurements. Each device is a JSON file in Firebase Storage,
+  `/users/{email}/{id}.json`; measurements are not stored but read from IoT GURU through
+  each field's URL. See [the data model](docs/requirements.md#2-data-model).
 - **Access is enforced by [`storage.rules`](storage.rules)** on Google's servers: customers
   can only read their own folder; `@thermoflo.co.nz` staff can read and write everything.
-  Anyone can sign in, but an account outside the company only sees its own booths. The
+  Anyone can sign in, but an account outside the company only sees its own devices. The
   app's own staff check only chooses which page to show; it grants nothing.
-- **Readings come straight from IoT GURU's raw-values API.** A local day spans up to two
+- **Measurements come straight from IoT GURU's raw-values API.** A local day spans up to two
   UTC days, so both are fetched, merged and trimmed to the day in the browser's time zone
   ([`src/iotguru/measurements.ts`](src/iotguru/measurements.ts)).
 
@@ -98,20 +99,20 @@ Browser ──sign in──▶ Firebase Auth
 
 ## Tech stack
 
-| Part                     | What we use                                                                    | What it does                                                   |
-| ------------------------ | ------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| **Frontend**             | [React 18](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/) | Builds the pages and UI components                             |
-| **Routing**              | [React Router](https://reactrouter.com/)                                       | Switches between `/`, `/booths` and `/admin` without reloading |
-| **Charts**               | Hand-written SVG                                                               | The live chart, with drag, scroll and keyboard navigation      |
-| **Build / dev server**   | [Vite](https://vitejs.dev/)                                                    | Bundles the code for production and runs the dev server        |
-| **Monorepo tooling**     | [Nx](https://nx.dev/)                                                          | Runs the build, serve, test and lint commands                  |
-| **Testing**              | [Vitest](https://vitest.dev/) + Testing Library                                | Unit and component tests (`*.spec.ts(x)` files)                |
-| **Linting / formatting** | ESLint + Prettier                                                              | Catches mistakes and keeps code style consistent               |
-| **Hosting**              | [Firebase Hosting](https://firebase.google.com/docs/hosting)                   | Serves the built website                                       |
-| **Authentication**       | [Firebase Authentication](https://firebase.google.com/docs/auth)               | Email-link and Google sign-in                                  |
-| **File storage**         | [Firebase Cloud Storage](https://firebase.google.com/docs/storage)             | Holds the booth (SBI) files                                    |
-| **Sensor data**          | [IoT GURU](https://iotguru.cloud/apidocs/measurement)                          | Raw readings for each booth field                              |
-| **CI/CD**                | [GitHub Actions](https://docs.github.com/actions)                              | Checks, builds and deploys automatically                       |
+| Part                     | What we use                                                                    | What it does                                                    |
+| ------------------------ | ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| **Frontend**             | [React 18](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/) | Builds the pages and UI components                              |
+| **Routing**              | [React Router](https://reactrouter.com/)                                       | Switches between `/`, `/devices` and `/admin` without reloading |
+| **Charts**               | Hand-written SVG                                                               | The live chart, with drag, scroll and keyboard navigation       |
+| **Build / dev server**   | [Vite](https://vitejs.dev/)                                                    | Bundles the code for production and runs the dev server         |
+| **Monorepo tooling**     | [Nx](https://nx.dev/)                                                          | Runs the build, serve, test and lint commands                   |
+| **Testing**              | [Vitest](https://vitest.dev/) + Testing Library                                | Unit and component tests (`*.spec.ts(x)` files)                 |
+| **Linting / formatting** | ESLint + Prettier                                                              | Catches mistakes and keeps code style consistent                |
+| **Hosting**              | [Firebase Hosting](https://firebase.google.com/docs/hosting)                   | Serves the built website                                        |
+| **Authentication**       | [Firebase Authentication](https://firebase.google.com/docs/auth)               | Email-link and Google sign-in                                   |
+| **File storage**         | [Firebase Cloud Storage](https://firebase.google.com/docs/storage)             | Holds the device files                                          |
+| **Sensor data**          | [IoT GURU](https://iotguru.cloud/apidocs/measurement)                          | Raw measurements for each field                                 |
+| **CI/CD**                | [GitHub Actions](https://docs.github.com/actions)                              | Checks, builds and deploys automatically                        |
 
 The background gradient is drawn with WebGL, falling back to CSS without it; see
 [`src/styles/README.md`](src/styles/README.md).
@@ -201,11 +202,11 @@ thermoWEB/
 │   ├── auth/               # Sign-in logic (email link + Google)
 │   ├── components/
 │   │   └── PageTile/       # Header, pop-up and layout shared by the signed-in pages
-│   ├── iotguru/            # Fetches raw readings from IoT GURU
-│   ├── storage/            # Reads and writes booth (SBI) files in Firebase Storage
+│   ├── iotguru/            # Fetches measurements from IoT GURU
+│   ├── storage/            # Reads and writes device files in Firebase Storage
 │   ├── pages/
 │   │   ├── LoginPage/      # Sign-in                       →  /
-│   │   ├── BoothsPage/     # Booths, fields and the chart  →  /booths
+│   │   ├── DevicesPage/    # Devices, fields and the chart →  /devices
 │   │   └── AdminPage/      # Users, devices and fields     →  /admin
 │   ├── styles/             # Shared styles and the WebGL background
 │   ├── firebase.ts         # Firebase project settings; sets up Auth and Storage once
@@ -227,7 +228,7 @@ Firebase project ID: **`thermoweb-d52d3`**
 | Where                                                                                                           | What's configured there                                                                           |
 | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | [Firebase Console](https://console.firebase.google.com/project/thermoweb-d52d3) → Authentication                | Sign-in providers (email link, Google) and **Authorized domains**                                 |
-| [Firebase Console](https://console.firebase.google.com/project/thermoweb-d52d3) → Storage                       | Booth files and **Storage security rules** (who can read/write)                                   |
+| [Firebase Console](https://console.firebase.google.com/project/thermoweb-d52d3) → Storage                       | Device files and **Storage security rules** (who can read/write)                                  |
 | [Google Cloud Console](https://console.cloud.google.com/apis/credentials?project=thermoweb-d52d3) → Credentials | The OAuth client used for Google sign-in: **Authorized redirect URIs** and **JavaScript origins** |
 | GitHub → Settings → Secrets                                                                                     | `FIREBASE_SERVICE_ACCOUNT_THERMOWEB_D52D3`, the key GitHub Actions uses to deploy                 |
 
@@ -241,7 +242,7 @@ and access is controlled by Firebase Auth and the security rules.
 
 ## Further docs
 
-- [docs/requirements.md](docs/requirements.md): what the platform must do, the booth file
+- [docs/requirements.md](docs/requirements.md): what the platform must do, the device file
   format, storage layout and access rules.
 - [docs/glossary.md](docs/glossary.md): the terms used here, from npm to security rules.
 - [src/styles/README.md](src/styles/README.md): how to change the background gradient.

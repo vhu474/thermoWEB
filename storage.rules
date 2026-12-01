@@ -1,9 +1,9 @@
 // Firebase Storage security rules: anyone can sign in, but
 // - @thermoflo.co.nz staff can read and write every file, and
 // - every other signed-in user can only read (and list) their own folder,
-//   /users/{their email in lowercase}/, which holds their spray booth
-//   (SBI) JSON files. Customers can't write anything: a customer's folder
-//   only exists once staff add their first SBI file to it.
+//   /users/{their email in lowercase}/, which holds their device
+//   JSON files. Customers can't write anything: a customer's folder
+//   only exists once staff add their first device file to it.
 //   See docs/requirements.md.
 //
 // These are a copy of the live rules, which are edited in the Firebase

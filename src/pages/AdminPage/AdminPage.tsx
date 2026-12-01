@@ -1,7 +1,7 @@
 // The admin (staff) page (/admin): a 1000 x 1000 tile. Staff pick a user,
-// then one of that user's devices (spray booths), then edit its fields.
-// Everything is saved as the user's SBI files in /users/{email}/
-// (src/storage/booths.ts). The pop-ups are in AdminDialogs.tsx.
+// then one of that user's devices, then edit its fields.
+// Everything is saved as the user's device files in /users/{email}/
+// (src/storage/devices.ts). The pop-ups are in AdminDialogs.tsx.
 // - Column 1: users, plus ADD USER (a user's folder only exists in Storage
 //   once they have a device, so new users are kept here until then).
 // - Column 2: the user's devices, plus ADD DEVICE (asks for a name).
@@ -28,16 +28,16 @@ import '../../components/PageTile/pageTile.css';
 import './AdminPage.css';
 import PageHeader from '../../components/PageTile/PageHeader';
 import {
-  Booth,
-  BoothField,
-  deleteBooth,
+  Device,
+  DeviceField,
+  deleteDevice,
   isAccessDenied,
   isStaffEmail,
   listUsers,
-  loadBooths,
-  newBoothId,
-  saveBooth,
-} from '../../storage/booths';
+  loadDevices,
+  newDeviceId,
+  saveDevice,
+} from '../../storage/devices';
 import { FieldDraft, fromDraft, toDraft } from './fieldDraft';
 import {
   AddDeviceDialog,
@@ -77,8 +77,8 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   const [users, setUsers] = useState<Load<string[]>>({ kind: 'loading' });
   const [addedUsers, setAddedUsers] = useState<string[]>([]);
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
-  const [booths, setBooths] = useState<Load<Booth[]>>({ kind: 'loading' });
-  const [boothId, setBoothId] = useState<string | null>(null);
+  const [devices, setDevices] = useState<Load<Device[]>>({ kind: 'loading' });
+  const [deviceId, setDeviceId] = useState<string | null>(null);
   const [fieldIndex, setFieldIndex] = useState(0);
   const [draft, setDraft] = useState<FieldDraft>(toDraft());
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -90,7 +90,7 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
     () =>
       onAuthStateChanged(props.auth, (currentUser) => {
         if (!currentUser) navigate('/');
-        else if (!isStaffEmail(currentUser.email)) navigate('/booths');
+        else if (!isStaffEmail(currentUser.email)) navigate('/devices');
       }),
     [props.auth, navigate]
   );
@@ -128,31 +128,31 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   useEffect(() => {
     if (!selectedUser) return;
     let current = true;
-    setBooths({ kind: 'loading' });
-    loadBooths(storage, selectedUser)
+    setDevices({ kind: 'loading' });
+    loadDevices(storage, selectedUser)
       .then((value) => {
         if (!current) return;
-        setBooths({ kind: 'ready', value });
-        setBoothId(value[0]?.id ?? null);
+        setDevices({ kind: 'ready', value });
+        setDeviceId(value[0]?.id ?? null);
         setFieldIndex(0);
       })
       .catch((error) => {
         if (!current) return;
         console.error('Could not load devices', error);
-        setBooths({ kind: isAccessDenied(error) ? 'denied' : 'error' });
+        setDevices({ kind: isAccessDenied(error) ? 'denied' : 'error' });
       });
     return () => {
       current = false;
     };
   }, [selectedUser, storage, attempt]);
 
-  const boothList = booths.kind === 'ready' ? booths.value : [];
-  const booth = boothList.find((b) => b.id === boothId);
-  const savedField = booth?.fields[fieldIndex];
+  const deviceList = devices.kind === 'ready' ? devices.value : [];
+  const device = deviceList.find((b) => b.id === deviceId);
+  const savedField = device?.fields[fieldIndex];
 
-  // The latest booths, for saves that run after other saves (see updateBooth).
-  const boothsRef = useRef<Booth[]>([]);
-  boothsRef.current = boothList;
+  // The latest devices, for saves that run after other saves (see updateDevice).
+  const devicesRef = useRef<Device[]>([]);
+  devicesRef.current = deviceList;
   const saveQueue = useRef(createSaveQueue());
 
   // Fill the editor only when a different field is opened, so a save
@@ -163,10 +163,10 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   savedFieldRef.current = savedField;
   const openKey = JSON.stringify([
     selectedUser,
-    boothId,
+    deviceId,
     fieldIndex,
     reopen,
-    booths.kind,
+    devices.kind,
   ]);
   useEffect(() => {
     setDraft(toDraft(savedFieldRef.current));
@@ -183,28 +183,28 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
     }
   };
 
-  /** Puts a saved booth in the list (adding it if it's new). */
-  const putBooth = (updated: Booth) => {
-    const list = boothsRef.current;
-    boothsRef.current = list.some((b) => b.id === updated.id)
+  /** Puts a saved device in the list (adding it if it's new). */
+  const putDevice = (updated: Device) => {
+    const list = devicesRef.current;
+    devicesRef.current = list.some((b) => b.id === updated.id)
       ? list.map((b) => (b.id === updated.id ? updated : b))
       : [...list, updated];
-    setBooths({ kind: 'ready', value: boothsRef.current });
+    setDevices({ kind: 'ready', value: devicesRef.current });
   };
 
   /**
-   * Saves a change to a booth. Saves run one at a time, each applied to the
-   * booth as the previous save left it, so quick edits in a row (e.g. the
+   * Saves a change to a device. Saves run one at a time, each applied to the
+   * device as the previous save left it, so quick edits in a row (e.g. the
    * device name, then a field) can't overwrite each other.
    */
-  const updateBooth = (id: string, change: (current: Booth) => Booth) => {
+  const updateDevice = (id: string, change: (current: Device) => Device) => {
     const email = selectedUser;
     return saveQueue.current.run(async () => {
-      const current = boothsRef.current.find((b) => b.id === id);
+      const current = devicesRef.current.find((b) => b.id === id);
       if (!current || !email) return undefined;
       const updated = change(current);
-      await saveBooth(storage, email, updated);
-      putBooth(updated);
+      await saveDevice(storage, email, updated);
+      putDevice(updated);
       return updated;
     });
   };
@@ -212,12 +212,12 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   const selectUser = (email: string) => {
     if (email === selectedUser) return;
     setSelectedUser(email);
-    setBoothId(null);
+    setDeviceId(null);
     setNotice(undefined);
   };
 
-  const selectBooth = (id: string) => {
-    setBoothId(id);
+  const selectDevice = (id: string) => {
+    setDeviceId(id);
     setFieldIndex(0);
     setNotice(undefined);
   };
@@ -229,10 +229,10 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
 
   /** Adds the field from the ADD FIELD pop-up and opens it. Throws if the
    *  save fails, so the pop-up can say so and stay open. */
-  const handleAddField = async (field: BoothField) => {
-    if (!booth) return;
+  const handleAddField = async (field: DeviceField) => {
+    if (!device) return;
     let addedAt = 0;
-    await updateBooth(booth.id, (b) => {
+    await updateDevice(device.id, (b) => {
       addedAt = b.fields.length;
       return { ...b, fields: [...b.fields, field] };
     });
@@ -248,10 +248,10 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
    * and keeps what was typed so it can be fixed.
    */
   const commitField = (current: FieldDraft = draft) => {
-    if (!booth) return;
+    if (!device) return;
     const result = fromDraft(
       current,
-      booth.fields.filter((_, i) => i !== fieldIndex)
+      device.fields.filter((_, i) => i !== fieldIndex)
     );
     if ('error' in result) {
       setNotice({ text: result.error, error: true });
@@ -265,7 +265,7 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
     }
     const index = fieldIndex;
     run(async () => {
-      await updateBooth(booth.id, (b) => ({
+      await updateDevice(device.id, (b) => ({
         ...b,
         fields: b.fields.map((f, i) => (i === index ? field : f)),
       }));
@@ -279,20 +279,20 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
 
   /** Saves a corrected device name (DeviceDetails checks it). */
   const handleSaveDevice = (name: string) => {
-    if (!booth) return;
+    if (!device) return;
     run(async () => {
-      await updateBooth(booth.id, (b) => ({ ...b, name }));
+      await updateDevice(device.id, (b) => ({ ...b, name }));
       setNotice({ text: 'Device saved.' });
     }, 'Couldn’t save the device. Please try again.');
   };
 
   const handleDeleteField = () => {
-    if (!booth) return;
+    if (!device) return;
     setDialog(null);
     setNotice(undefined);
     const index = fieldIndex;
     run(async () => {
-      await updateBooth(booth.id, (b) => ({
+      await updateDevice(device.id, (b) => ({
         ...b,
         fields: b.fields.filter((_, i) => i !== index),
       }));
@@ -302,17 +302,17 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   };
 
   const handleDeleteDevice = () => {
-    if (!booth || !selectedUser) return;
+    if (!device || !selectedUser) return;
     setDialog(null);
     const email = selectedUser;
-    const id = booth.id;
+    const id = device.id;
     run(async () => {
       // After any saves still running, so none of them re-creates the file.
-      await saveQueue.current.run(() => deleteBooth(storage, email, id));
-      const rest = boothsRef.current.filter((b) => b.id !== id);
-      boothsRef.current = rest;
-      setBooths({ kind: 'ready', value: rest });
-      setBoothId(rest[0]?.id ?? null);
+      await saveQueue.current.run(() => deleteDevice(storage, email, id));
+      const rest = devicesRef.current.filter((b) => b.id !== id);
+      devicesRef.current = rest;
+      setDevices({ kind: 'ready', value: rest });
+      setDeviceId(rest[0]?.id ?? null);
       setFieldIndex(0);
       // With no devices left the folder is gone, so keep the user listed.
       setAddedUsers((list) => [...list, selectedUser]);
@@ -345,18 +345,18 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
       return message('Your account doesn’t have access to the users.');
     if (users.kind === 'error') return retry('the users');
     if (!selectedUser) return message('No users yet. Add one to get started.');
-    if (booths.kind === 'loading') return message('Loading devices…');
-    if (booths.kind === 'denied')
+    if (devices.kind === 'loading') return message('Loading devices…');
+    if (devices.kind === 'denied')
       return message('Your account doesn’t have access to these devices.');
-    if (booths.kind === 'error') return retry('the devices');
-    if (!booth) return message('No devices yet. Add one to get started.');
+    if (devices.kind === 'error') return retry('the devices');
+    if (!device) return message('No devices yet. Add one to get started.');
 
     const hasField = !!savedField;
 
     return (
       <div className="adminPanel">
         <nav className="tabColumn fieldTabs" aria-label="Fields">
-          {booth.fields.map((f, index) => (
+          {device.fields.map((f, index) => (
             <button
               key={`${index}:${f.label}`}
               type="button"
@@ -383,8 +383,8 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
         <section className="fieldEditor" aria-label="Device and field settings">
           <div className="deviceInfo">
             <DeviceDetails
-              key={booth.id}
-              booth={booth}
+              key={device.id}
+              device={device}
               onSave={handleSaveDevice}
               onInvalid={(text) => setNotice({ text, error: true })}
             />
@@ -537,18 +537,18 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
       </nav>
 
       <nav className="tabColumn tabColumnSecond" aria-label="Devices">
-        {boothList.map((b) => (
+        {deviceList.map((b) => (
           <button
             key={b.id}
             type="button"
             className="tabButton"
-            aria-pressed={b.id === boothId}
-            onClick={() => selectBooth(b.id)}
+            aria-pressed={b.id === deviceId}
+            onClick={() => selectDevice(b.id)}
           >
             {b.name}
           </button>
         ))}
-        {selectedUser && booths.kind === 'ready' && (
+        {selectedUser && devices.kind === 'ready' && (
           <button
             type="button"
             className="tabButton"
@@ -579,27 +579,27 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
           email={selectedUser}
           onCancel={() => setDialog(null)}
           onAdd={async (name) => {
-            const created: Booth = { id: newBoothId(), name, fields: [] };
-            await saveBooth(storage, selectedUser, created);
-            putBooth(created);
+            const created: Device = { id: newDeviceId(), name, fields: [] };
+            await saveDevice(storage, selectedUser, created);
+            putDevice(created);
             setDialog(null);
-            selectBooth(created.id);
+            selectDevice(created.id);
           }}
         />
       )}
 
-      {dialog?.kind === 'addField' && booth && (
+      {dialog?.kind === 'addField' && device && (
         <AddFieldDialog
-          device={booth.name}
-          fields={booth.fields}
+          device={device.name}
+          fields={device.fields}
           onCancel={() => setDialog(null)}
           onAdd={handleAddField}
         />
       )}
 
-      {dialog?.kind === 'deleteDevice' && booth && (
+      {dialog?.kind === 'deleteDevice' && device && (
         <ConfirmDialog
-          title={`Delete ${booth.name}?`}
+          title={`Delete ${device.name}?`}
           text={`This removes the device and all its fields from ${selectedUser}. This can’t be undone.`}
           onCancel={() => setDialog(null)}
           onConfirm={handleDeleteDevice}
@@ -609,7 +609,7 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
       {dialog?.kind === 'deleteField' && savedField && (
         <ConfirmDialog
           title={`Delete ${savedField.label}?`}
-          text={`This removes the field from ${booth?.name}. This can’t be undone.`}
+          text={`This removes the field from ${device?.name}. This can’t be undone.`}
           onCancel={() => setDialog(null)}
           onConfirm={handleDeleteField}
         />

@@ -2,18 +2,18 @@
 // change them, bookmark the link and get the same chart next time. Nothing
 // here is stored in Firebase.
 //
-//   /booths?booth=device-1.json&field=Temperature&date=2026-11-30
+//   /devices?device=device-1.json&field=Temperature&date=2026-11-30
 //     &temperature.ymin=0&temperature.ymax=100&temperature.grid=5
 //     &temperature.width=2&temperature.color=EE2D30
 //
-// - booth, field: the open booth (its file name) and field (its name).
+// - device, field: the open device (its file name) and field (its name).
 // - date: the day shown, as YYYY-MM-DD in the browser's time zone. Left out,
 //   the chart shows today, so a bookmark keeps following the live data.
 // - {field}.ymin / .ymax / .grid / .width / .color: each field's own chart
 //   settings ({field} is the field's name in lower case, letters and digits
 //   only), so one link can set up every field. Left out, the defaults apply.
 
-import { fieldSlug } from '../../storage/booths';
+import { fieldSlug } from '../../storage/devices';
 
 export type PlotSettings = {
   ymin: number;

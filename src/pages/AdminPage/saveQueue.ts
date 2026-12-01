@@ -1,5 +1,5 @@
 // Runs saves one at a time, in the order they were asked for. The admin page
-// saves a whole SBI file on every edit, so two quick edits in a row (the
+// saves a whole device file on every edit, so two quick edits in a row (the
 // device name, then a field) must not race: each save has to start from what
 // the previous one left. A failed save doesn't stop the ones after it.
 

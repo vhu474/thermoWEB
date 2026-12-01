@@ -12,8 +12,8 @@ const Where = ({ page }: { page: string }) => {
 vi.mock('../pages/LoginPage/LoginPage', () => ({
   default: () => <Where page="login" />,
 }));
-vi.mock('../pages/BoothsPage/BoothsPage', () => ({
-  default: () => <Where page="booths" />,
+vi.mock('../pages/DevicesPage/DevicesPage', () => ({
+  default: () => <Where page="devices" />,
 }));
 vi.mock('../pages/AdminPage/AdminPage', () => ({
   default: () => <Where page="admin" />,
@@ -28,21 +28,24 @@ const renderAt = (path: string) =>
 
 it.each([
   ['/', 'login /'],
-  ['/booths?booth=a.json', 'booths /booths?booth=a.json'],
+  ['/devices?device=a.json', 'devices /devices?device=a.json'],
   ['/admin', 'admin /admin'],
 ])('shows the page for %s', (path, shown) => {
   renderAt(path);
   expect(screen.getByText(shown)).toBeTruthy();
 });
 
-it('sends old chart links to the new address, keeping their settings', () => {
-  renderAt('/FilesPage?booth=a.json&field=Temperature&temperature.ymax=80');
-  expect(
-    screen.getByText(
-      'booths /booths?booth=a.json&field=Temperature&temperature.ymax=80'
-    )
-  ).toBeTruthy();
-});
+it.each(['/FilesPage', '/booths'])(
+  'sends old chart links from %s to the new address, keeping their settings',
+  (path) => {
+    renderAt(`${path}?booth=a.json&field=Temperature&temperature.ymax=80`);
+    expect(
+      screen.getByText(
+        'devices /devices?booth=a.json&field=Temperature&temperature.ymax=80'
+      )
+    ).toBeTruthy();
+  }
+);
 
 it('sends the old admin address to the new one', () => {
   renderAt('/AdminPage');

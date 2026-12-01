@@ -30,7 +30,7 @@ const renderLoginPage = () =>
     <MemoryRouter>
       <Routes>
         <Route path="/" element={<LoginPage auth={auth} />} />
-        <Route path="/booths" element={<p>Booths page</p>} />
+        <Route path="/devices" element={<p>Devices page</p>} />
       </Routes>
     </MemoryRouter>
   );
@@ -100,7 +100,7 @@ it('goes to the files page once signed in', async () => {
 
   await act(async () => authListener({ email: 'ana@example.com' } as User));
 
-  expect(screen.getByText('Booths page')).toBeTruthy();
+  expect(screen.getByText('Devices page')).toBeTruthy();
 });
 
 it('stays put when the emailed link signs in from another tab', async () => {
@@ -113,5 +113,5 @@ it('stays put when the emailed link signs in from another tab', async () => {
   await act(async () => authListener({ email: 'ana@example.com' } as User));
 
   expect(screen.getByText('YOU’RE SIGNED IN')).toBeTruthy();
-  expect(screen.queryByText('Booths page')).toBeNull();
+  expect(screen.queryByText('Devices page')).toBeNull();
 });

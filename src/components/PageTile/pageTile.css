@@ -16,7 +16,7 @@
      652 / 1000), which also covers zooming in to about 165% or more on a
      1920 x 1080 screen.
 
-     The same breakpoint is repeated in body.css, BoothsPage.css,
+     The same breakpoint is repeated in body.css, DevicesPage.css,
      AdminPage.css and LoginPage.css, since CSS can't share it:
        @media (max-width: 857px), (max-height: 652px)
 
