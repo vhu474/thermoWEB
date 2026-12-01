@@ -15,6 +15,7 @@ devices' measurements; ThermoFLO staff manage which devices and fields each cust
 
 ## Contents
 
+- [Background](#background)
 - [Features](#features)
 - [How it works](#how-it-works)
 - [Tech stack](#tech-stack)
@@ -24,6 +25,43 @@ devices' measurements; ThermoFLO staff manage which devices and fields each cust
 - [Project structure](#project-structure)
 - [Firebase setup](#firebase-setup)
 - [Further docs](#further-docs)
+
+---
+
+## Background
+
+### Purpose
+
+Clients requested access to operating metrics from their equipment, to forecast and evaluate
+performance. The values are available on each machine's HMI. The HMIs publish them to IoT
+GURU; this platform reads them from IoT GURU and displays them per client. Staff assign
+devices to clients.
+
+### Constraints
+
+- The existing HMIs send telemetry over MQTT only.
+- Running costs for the proof of concept should be minimal.
+- Staff email accounts are on the `@thermoflo.co.nz` domain.
+
+### Decisions
+
+| Area                   | Choice           | Rationale                                                                                                                                                  | Trade-offs                                                                                                                |
+| ---------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Telemetry ingestion    | IoT GURU         | Accepts MQTT from the existing HMIs; the endpoint is set in the existing HMI software, and this was tested. Pushing single values to the endpoint is free. | The Free plan keeps 30 days of data. Fields must be public to be read without credentials. Adds a third-party dependency. |
+| Hosting, auth, storage | Firebase (Blaze) | Hosting, Authentication (email link and Google sign-in) and Cloud Storage are free within their usage limits, including 5 GB of Storage.                   | Usage above those limits is billed.                                                                                       |
+| Staff access           | Email domain     | Staff are identified by a verified `@thermoflo.co.nz` address, which they already have. Enforced in `storage.rules`.                                       | Any verified address on the domain has staff access.                                                                      |
+
+Alternatives considered for telemetry ingestion:
+
+- **Self-hosted MQTT broker:** requires running, securing and maintaining additional
+  infrastructure.
+- **Replacing the HMIs with models that support JavaScript:** hardware cost, and migration of
+  the existing HMI programs.
+
+### Status
+
+Deployable in its current form. It uses only managed services and is designed to run within
+their free usage limits.
 
 ---
 

@@ -29,3 +29,7 @@ Terms used in this project's docs and code.
 | **Device file**               | The JSON file that stores one device: `/users/{email}/{id}.json` (see [requirements](requirements.md#2-data-model))                 |
 | **Field**                     | One quantity a device reports, such as temperature. Has a name, a unit and a collection of measurements, read from its IoT GURU URL |
 | **Measurement**               | One value of a field at one time, fetched from IoT GURU; not stored by this app                                                     |
+| **HMI**                       | Human–machine interface: the touch panel an operator uses to run a machine. ThermoFLO's HMIs send their telemetry to IoT GURU       |
+| **Telemetry**                 | Data a machine reports automatically, such as temperatures and run times                                                            |
+| **MQTT**                      | A lightweight messaging protocol for machines to publish telemetry; the only one the existing HMIs support                          |
+| **IoT GURU**                  | The cloud service that receives the HMIs' telemetry and serves it back as measurements through its API                              |
