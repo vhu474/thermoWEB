@@ -158,9 +158,9 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   // Fill the editor only when a different field is opened, so a save
   // finishing never wipes what's being typed in the next box. `reopen`
   // forces a refill, e.g. after a field is added or deleted.
+  // Done while rendering, not in an effect, so the boxes are never shown
+  // empty for a moment before they fill.
   const [reopen, setReopen] = useState(0);
-  const savedFieldRef = useRef(savedField);
-  savedFieldRef.current = savedField;
   const openKey = JSON.stringify([
     selectedUser,
     deviceId,
@@ -168,9 +168,11 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
     reopen,
     devices.kind,
   ]);
-  useEffect(() => {
-    setDraft(toDraft(savedFieldRef.current));
-  }, [openKey]);
+  const [draftFor, setDraftFor] = useState<string | null>(null);
+  if (draftFor !== openKey) {
+    setDraftFor(openKey);
+    setDraft(toDraft(savedField));
+  }
 
   /** Runs a save or delete, showing a message if it fails. */
   const run = async (action: () => Promise<void>, failure: string) => {
