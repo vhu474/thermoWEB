@@ -1,11 +1,7 @@
 {
   "hosting": {
     "public": "dist/ThermoFLO-IoT",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       {
         "source": "**",
@@ -13,7 +9,10 @@
       }
     ]
   },
-  "storage": {
-    "rules": "storage.rules"
-  }
+  "storage": [
+    {
+      "bucket": "thermoweb-d52d3.appspot.com",
+      "rules": "storage.rules"
+    }
+  ]
 }

@@ -31,7 +31,8 @@ jobs:
       # storage.rules in this repo is the source of truth for who can read
       # and write files: deploy it too. After Hosting, so a rules problem
       # can't hold up the site. The service account needs the Firebase Rules
-      # Admin and Cloud Storage for Firebase Viewer roles.
+      # Admin role. The bucket is named in firebase.json, so the CLI doesn't
+      # need to look up the project's default bucket (another permission).
       - uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_THERMOWEB_D52D3 }}

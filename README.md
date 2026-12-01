@@ -227,13 +227,13 @@ thermoWEB/
 
 Firebase project ID: **`thermoweb-d52d3`**
 
-| Where                                                                                                           | What's configured there                                                                                                         |
-| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [Firebase Console](https://console.firebase.google.com/project/thermoweb-d52d3) → Authentication                | Sign-in providers (email link, Google) and **Authorized domains**                                                               |
-| [Firebase Console](https://console.firebase.google.com/project/thermoweb-d52d3) → Storage                       | Device files. The **Storage security rules** shown here come from `storage.rules`                                               |
-| [Google Cloud Console](https://console.cloud.google.com/apis/credentials?project=thermoweb-d52d3) → Credentials | The OAuth client used for Google sign-in: **Authorized redirect URIs** and **JavaScript origins**                               |
-| GitHub → Settings → Secrets                                                                                     | `FIREBASE_SERVICE_ACCOUNT_THERMOWEB_D52D3`, the key GitHub Actions uses to deploy                                               |
-| [Google Cloud Console](https://console.cloud.google.com/iam-admin/iam?project=thermoweb-d52d3) → IAM            | That key's service account, with **Firebase Rules Admin** and **Cloud Storage for Firebase Viewer**, so it can deploy the rules |
+| Where                                                                                                           | What's configured there                                                                           |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [Firebase Console](https://console.firebase.google.com/project/thermoweb-d52d3) → Authentication                | Sign-in providers (email link, Google) and **Authorized domains**                                 |
+| [Firebase Console](https://console.firebase.google.com/project/thermoweb-d52d3) → Storage                       | Device files. The **Storage security rules** shown here come from `storage.rules`                 |
+| [Google Cloud Console](https://console.cloud.google.com/apis/credentials?project=thermoweb-d52d3) → Credentials | The OAuth client used for Google sign-in: **Authorized redirect URIs** and **JavaScript origins** |
+| GitHub → Settings → Secrets                                                                                     | `FIREBASE_SERVICE_ACCOUNT_THERMOWEB_D52D3`, the key GitHub Actions uses to deploy                 |
+| [Google Cloud Console](https://console.cloud.google.com/iam-admin/iam?project=thermoweb-d52d3) → IAM            | That key's service account, with the **Firebase Rules Admin** role so it can deploy the rules     |
 
 The Storage security rules live in [`storage.rules`](storage.rules) and are deployed with the
 site. Change them there, not in the Firebase Console: a console edit is overwritten by the
