@@ -32,10 +32,10 @@ devices' measurements; ThermoFLO staff manage which devices and fields each cust
 
 ### Purpose
 
-Clients requested access to operating metrics from their equipment, to forecast and evaluate
-performance. The values are available on each machine's HMI. The HMIs publish them to IoT
-GURU; this platform reads them from IoT GURU and displays them per client. Staff assign
-devices to clients.
+ThermoFLO IoT is a web platform for viewing operating metrics from client equipment, used to
+forecast and evaluate performance. Each machine's HMI publishes its telemetry to IoT GURU, and
+the platform reads it from there and charts it for each client, showing only the devices
+ThermoFLO staff have assigned to them.
 
 ### Constraints
 
