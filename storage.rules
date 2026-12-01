@@ -6,10 +6,10 @@
 //   only exists once staff add their first device file to it.
 //   See docs/requirements.md.
 //
-// These are a copy of the live rules, which are edited in the Firebase
-// Console (Storage → Rules). The GitHub deploy only publishes Hosting, so
-// keep this file in step with the console by hand.
-// https://console.firebase.google.com/project/thermoweb-d52d3/storage/rules
+// This file is the live rules: every push to main deploys it (see
+// .github/workflows/firebase-hosting-merge.yml), and pull requests check it
+// compiles. Change the rules here, not in the Firebase Console; a console
+// edit is overwritten by the next deploy.
 
 rules_version = '2';
 service firebase.storage {
