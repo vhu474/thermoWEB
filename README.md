@@ -114,8 +114,8 @@ Browser ──sign in──▶ Firebase Auth
 | **Sensor data**          | [IoT GURU](https://iotguru.cloud/apidocs/measurement)                          | Raw measurements for each field                                 |
 | **CI/CD**                | [GitHub Actions](https://docs.github.com/actions)                              | Checks, builds and deploys automatically                        |
 
-The background gradient is drawn with WebGL, falling back to CSS without it; see
-[`src/styles/README.md`](src/styles/README.md).
+The background is drawn with a small WebGL shader (MIT-licensed), falling back to CSS
+without WebGL; see [`src/styles/README.md`](src/styles/README.md).
 
 ---
 

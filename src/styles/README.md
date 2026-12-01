@@ -1,39 +1,49 @@
 # Site background
 
-The background is a gradient made in the
-[jukeboxprint.com gradient maker](https://jukeboxprint.com/tools/gradient-maker), redrawn
-live in the browser with WebGL so no image file is needed.
+Soft coloured blobs on black, with flowing edges, drawn once with WebGL2 and redrawn when the
+window changes size. Nothing animates.
 
-- `background.json` holds the gradient: the generator's own shader values for it.
-- `meshBackground.ts` draws it. It is loaded once from `src/main.tsx` and does not need
-  changing when you swap gradients.
-- `body.css` has a plain CSS gradient that shows only if the browser has no WebGL2.
+| File                | What it does                                                                  |
+| ------------------- | ----------------------------------------------------------------------------- |
+| `background.json`   | The picture: colours, positions and sizes. Edit this to change the background |
+| `blobBackground.ts` | Draws it. Loaded once from `src/main.tsx`                                     |
+| `oklab.ts`          | Converts the hex colours to OKLab, where the background mixes them            |
+| `body.css`          | A plain CSS gradient in the same colours, shown if the browser has no WebGL2  |
 
-## Changing to a different gradient
+## How it's drawn
 
-1. Make the gradient in the generator's editor. Any mode, distortion, grain or colour
-   setting is supported. Leave the page open; don't reload it, or the distortion pattern
-   (its seed) may change.
-2. Press **F12**, open the **Console**, paste the snippet below and press **Enter**. It
-   prints `Ready`. (If Chrome blocks the paste, type `allow pasting`, press Enter and
-   paste again.)
-3. Drag any slider in the editor one step and back. The Console prints `Captured`.
-4. Run `copy(__bg)` in the Console. This copies the settings.
-5. Replace everything in `src/styles/background.json` with what you copied, and save.
+1. **Warp.** Each pixel's position is shifted by two layers of simplex noise (domain warping),
+   so the blobs' edges curl instead of being round.
+2. **Blobs.** Each blob adds a gaussian density around its centre. The blob colours are mixed
+   in proportion to their density, in OKLab so the mixes stay clean, and laid over the base
+   colour where the total density passes a threshold.
+3. **Finish.** A faint vignette darkens the corners, and ±1/255 of per-pixel noise stops the
+   dark fades from banding.
 
-The dev server picks up the change straight away.
+The picture is designed in a 16:9 frame and cropped to fill the screen, like CSS
+`background-size: cover`.
 
-```js
-(()=>{const N=['uFullRes','uRegOff','uRegSize','uAspect','uMode','uCount','uPts','uCols','uStops','uDir','uLineLen','uCenter','uRadius','uPower','uEase','uBlobSize','uBlobEdge','uWarp','uWarpScale','uSeed','uGrainSeed','uGrain','uGrainPx','uSat','uBright','uContrast','uVignette','uDither','uSpace'],P=WebGL2RenderingContext.prototype,K=['uniform1f','uniform1i','uniform2f','uniform1fv','uniform2fv','uniform3fv'],O={},D=P.drawArrays;let cur=[];const undo=()=>{K.forEach(k=>P[k]=O[k]);P.drawArrays=D};K.forEach(k=>{O[k]=P[k];P[k]=function(l,...a){if(this.canvas.id==='gmCanvas')cur.push(a.length>1?a:a[0]&&a[0].length?Array.from(a[0]):a[0]);return O[k].call(this,l,...a)}});P.drawArrays=function(...a){if(this.canvas.id==='gmCanvas'){const v=cur;cur=[];if(v.length===N.length){undo();const o={};N.forEach((n,i)=>o[n]=v[i]);const c=o.uCount;o.uPts=o.uPts.slice(0,c*2);o.uCols=o.uCols.slice(0,c*3);o.uStops=o.uStops.slice(0,c);['uFullRes','uRegOff','uRegSize','uGrainPx'].forEach(n=>delete o[n]);window.__bg=JSON.stringify(o,null,2);console.log('Captured. Now run: copy(__bg)')}else console.warn('Unexpected capture ('+v.length+' values), nudge the slider again')}return D.apply(this,a)};console.log('Ready. Nudge a slider in the editor.')})();
-```
+## Changing the background
 
-### How the capture works
+Edit `background.json`; the dev server shows the change straight away.
 
-The generator draws its preview on a canvas with the id `gmCanvas`. The snippet briefly
-wraps the browser's WebGL calls, records the 29 shader values the generator sends for one
-redraw of that canvas, then removes itself. The values that depend on the preview's size
-(resolution, crop and grain pixel size) are left out, because `meshBackground.ts`
-works those out for the visitor's screen.
+| Setting       | Meaning                                                                         |
+| ------------- | ------------------------------------------------------------------------------- |
+| `base`        | The colour behind everything                                                    |
+| `blobs`       | Up to 16 blobs: `x` and `y` from 0 to 1 across and down the frame, and a colour |
+| `blobSize`    | A blob's radius, as a fraction of the frame's height                            |
+| `softness`    | 0 for hard edges; higher values fade them                                       |
+| `warp`        | How far the edges flow (0 for plain round blobs)                                |
+| `warpScale`   | How fine the ripples are                                                        |
+| `seed`        | Picks the warp's pattern; try other numbers for a different arrangement         |
+| `vignette`    | How much the corners darken, from 0 to 1                                        |
+| `frameAspect` | The design frame's width / height                                               |
 
-If the generator changes its code, the snippet may stop working; it then says
-`Unexpected capture` rather than copying wrong values.
+A black blob darkens the area around it, which helps shape the colours. If you change the
+colours, update the fallback gradient in `body.css` to match.
+
+## Licence
+
+`blobBackground.ts` and `oklab.ts` are under the MIT License (see their headers). The shader
+also uses three MIT-licensed pieces, credited where they appear: 2D simplex noise (Ashima Arts,
+Stefan Gustavson), Hash without Sine (David Hoskins) and the OKLab conversion (Björn Ottosson).

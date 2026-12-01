@@ -12,11 +12,11 @@ body {
 
 body {
   background-color: #000000;
-  /* Mesh gradient from jukeboxprint.com/tools/gradient-maker, adapted for CSS.
-     The black points are left out: background-color is already black, and as
-     CSS layers they would cover the coloured blobs instead of blending with them.
-     "in oklab" matches the generator's colour blending; the extra stops give a
-     softer fade-out like its Blend setting. */
+  /* The fallback when WebGL2 is unavailable: the coloured blobs from
+     styles/background.json as CSS gradients. Its black blobs are left out:
+     background-color is already black, and as CSS layers they would cover
+     the coloured blobs instead of blending with them. "in oklab" mixes the
+     colours as the WebGL version does; the extra stops soften the fade. */
   background-image: radial-gradient(
       ellipse 70% 70% at 59% 69% in oklab,
       #6e090a 0%,
